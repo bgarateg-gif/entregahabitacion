@@ -270,6 +270,24 @@
     const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/TU_ID_DE_DESPLIEGUE_AQUI/exec";
     const ACCESS_PIN = "2512";
 
+    // Listas desplegables de habitaciones según la casa seleccionada
+    const HABITACIONES_POR_CASA = {
+      "Parral": [
+        "P01", "P02", "P03", "P04", "P05", "P06", "P07", "P08", "P09", "P10",
+        "P11", "P12", "P13", "P14", "P15", "P16", "P17", "P18", "P19", "P20",
+        "P21", "P22", "P23", "P24", "P25", "P26", "P27", "P28", "P29"
+      ],
+      "Hodie": [
+        "H01", "H02", "H03"
+      ],
+      "Malebran": [
+        "M0", "M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08", "M09"
+      ],
+      "Los Paltos": [
+        "LP01", "LP02", "LP03", "LP04", "LP05", "LP06", "LP07", "LP08", "LP09", "LP10"
+      ]
+    };
+
     let currentPin = "";
     let currentStepIdx = 0;
 
@@ -323,10 +341,10 @@
         id: 3,
         key: "habitacion",
         label: "Número de habitación",
-        subtitle: "Indica el número o identificador de la pieza",
-        type: "text",
-        placeholder: "Ej: 4 o 12B",
-        required: true
+        getSubtitle: () => `Selecciona la habitación correspondiente a Casa ${formData.casa || ""}`,
+        type: "select",
+        required: true,
+        getOptions: () => HABITACIONES_POR_CASA[formData.casa] || []
       },
       {
         id: 4,
@@ -585,6 +603,7 @@
       const step = steps[currentStepIdx];
       const container = document.getElementById("step-container");
       const currentValue = formData[step.key] || "";
+      const subtitleText = step.getSubtitle ? step.getSubtitle() : step.subtitle;
 
       // Cálculo dinámico del progreso (considerando paso condicional índice 9)
       const isOtherCountry = formData.nacionalidad === "Otro";
@@ -631,7 +650,8 @@
       let inputHtml = "";
 
       if (step.type === "select") {
-        const optionsHtml = step.options
+        const selectOptions = step.getOptions ? step.getOptions() : (step.options || []);
+        const optionsHtml = selectOptions
           .map(opt => `<option value="${opt}" ${currentValue === opt ? "selected" : ""}>${opt}</option>`)
           .join("");
         inputHtml = `
@@ -782,7 +802,7 @@
         <div class="step-enter">
           ${sectionBadge}
           <h2 class="text-2xl font-extrabold text-slate-900 leading-tight mb-1.5">${step.label}</h2>
-          <p class="text-sm text-slate-500 mb-6">${step.subtitle}</p>
+          <p class="text-sm text-slate-500 mb-6">${subtitleText}</p>
           ${inputHtml}
           <p id="field-error" class="hidden text-red-600 text-sm font-semibold mt-3 flex items-center gap-1.5">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
@@ -831,7 +851,6 @@
           const ctx = canvas.getContext("2d");
           ctx.drawImage(img, 0, 0, width, height);
 
-          // Exporta como JPEG optimizado (75% calidad -> ~180KB, nítido y rápido)
           formData.fotoDocumento = canvas.toDataURL("image/jpeg", 0.75);
           renderStep();
         };
@@ -884,6 +903,15 @@
     function selectButtonOption(option) {
       const step = steps[currentStepIdx];
       formData[step.key] = option;
+
+      // Si cambia la casa y la habitación elegida no pertenece a la nueva casa, reiniciarla
+      if (step.key === "casa") {
+        const habitacionesValidas = HABITACIONES_POR_CASA[option] || [];
+        if (!habitacionesValidas.includes(formData.habitacion)) {
+          formData.habitacion = "";
+        }
+      }
+
       renderStep();
     }
 
