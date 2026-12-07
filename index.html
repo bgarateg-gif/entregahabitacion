@@ -107,4 +107,1028 @@
       <h2 class="text-xl font-bold text-slate-900 mb-1">Ingresa el PIN de acceso</h2>
       <p class="text-sm text-slate-500 mb-6">Digita el código de 4 dígitos para continuar</p>
 
-      <div id="pin
+      <div id="pin-dots" class="flex justify-center gap-4 mb-3">
+        <div class="pin-box w-14 h-16 rounded-2xl border-2 border-slate-200 bg-white flex items-center justify-center text-2xl font-extrabold text-slate-900 transition-all"></div>
+        <div class="pin-box w-14 h-16 rounded-2xl border-2 border-slate-200 bg-white flex items-center justify-center text-2xl font-extrabold text-slate-900 transition-all"></div>
+        <div class="pin-box w-14 h-16 rounded-2xl border-2 border-slate-200 bg-white flex items-center justify-center text-2xl font-extrabold text-slate-900 transition-all"></div>
+        <div class="pin-box w-14 h-16 rounded-2xl border-2 border-slate-200 bg-white flex items-center justify-center text-2xl font-extrabold text-slate-900 transition-all"></div>
+      </div>
+
+      <p id="pin-error" class="text-red-600 text-sm font-semibold h-5 mb-4 opacity-0 transition-opacity">
+        PIN incorrecto. Intenta nuevamente.
+      </p>
+
+      <div class="grid grid-cols-3 gap-3 max-w-[280px] mx-auto">
+        <button type="button" onclick="pressPin('1')" class="h-14 rounded-2xl bg-white border border-slate-200 text-xl font-bold text-slate-800 active:bg-slate-100 shadow-sm">1</button>
+        <button type="button" onclick="pressPin('2')" class="h-14 rounded-2xl bg-white border border-slate-200 text-xl font-bold text-slate-800 active:bg-slate-100 shadow-sm">2</button>
+        <button type="button" onclick="pressPin('3')" class="h-14 rounded-2xl bg-white border border-slate-200 text-xl font-bold text-slate-800 active:bg-slate-100 shadow-sm">3</button>
+        <button type="button" onclick="pressPin('4')" class="h-14 rounded-2xl bg-white border border-slate-200 text-xl font-bold text-slate-800 active:bg-slate-100 shadow-sm">4</button>
+        <button type="button" onclick="pressPin('5')" class="h-14 rounded-2xl bg-white border border-slate-200 text-xl font-bold text-slate-800 active:bg-slate-100 shadow-sm">5</button>
+        <button type="button" onclick="pressPin('6')" class="h-14 rounded-2xl bg-white border border-slate-200 text-xl font-bold text-slate-800 active:bg-slate-100 shadow-sm">6</button>
+        <button type="button" onclick="pressPin('7')" class="h-14 rounded-2xl bg-white border border-slate-200 text-xl font-bold text-slate-800 active:bg-slate-100 shadow-sm">7</button>
+        <button type="button" onclick="pressPin('8')" class="h-14 rounded-2xl bg-white border border-slate-200 text-xl font-bold text-slate-800 active:bg-slate-100 shadow-sm">8</button>
+        <button type="button" onclick="pressPin('9')" class="h-14 rounded-2xl bg-white border border-slate-200 text-xl font-bold text-slate-800 active:bg-slate-100 shadow-sm">9</button>
+        <button type="button" onclick="clearPin()" class="h-14 rounded-2xl bg-slate-100 text-xs font-bold uppercase text-slate-600 active:bg-slate-200">Limpiar</button>
+        <button type="button" onclick="pressPin('0')" class="h-14 rounded-2xl bg-white border border-slate-200 text-xl font-bold text-slate-800 active:bg-slate-100 shadow-sm">0</button>
+        <button type="button" onclick="backspacePin()" class="h-14 rounded-2xl bg-slate-100 text-slate-700 active:bg-slate-200 flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.414 6.414a2 2 0 001.414.586H19a2 2 0 002-2V7a2 2 0 00-2-2h-8.172a2 2 0 00-1.414.586L3 12z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="h-4"></div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- PANTALLA 3: FORMULARIO PASO A PASO                                    -->
+  <!-- ===================================================================== -->
+  <section id="screen-form" class="hidden flex-1 flex flex-col max-w-md mx-auto w-full">
+    <header class="sticky top-0 z-10 bg-slate-50/95 backdrop-blur-sm px-6 pt-5 pb-3 border-b border-slate-200/70">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-extrabold tracking-wide uppercase text-slate-900">Nuestra Casa</span>
+        <span id="step-counter" class="text-xs font-semibold text-slate-500">Paso 1 de 20</span>
+      </div>
+      <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+        <div id="progress-bar" class="h-full bg-emerald-500 transition-all duration-300 rounded-full" style="width: 5%;"></div>
+      </div>
+    </header>
+
+    <div id="step-container" class="flex-1 flex flex-col justify-center px-6 py-6">
+      <!-- Se renderiza dinámicamente vía JavaScript -->
+    </div>
+
+    <footer class="sticky bottom-0 bg-slate-50/95 backdrop-blur-sm px-6 py-4 border-t border-slate-200/70 flex gap-3">
+      <button
+        id="btn-prev"
+        type="button"
+        onclick="prevStep()"
+        class="w-1/3 py-4 px-4 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-base active:scale-[0.98] transition-all"
+      >
+        Anterior
+      </button>
+      <button
+        id="btn-next"
+        type="button"
+        onclick="nextStep()"
+        class="flex-1 py-4 px-6 rounded-2xl bg-slate-900 text-white font-bold text-base shadow-md shadow-slate-900/15 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+      >
+        <span id="btn-next-text">Siguiente</span>
+        <svg id="btn-next-icon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+    </footer>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- PANTALLA 4: CARGANDO / PROCESANDO                                     -->
+  <!-- ===================================================================== -->
+  <section id="screen-loading" class="hidden flex-1 flex flex-col items-center justify-center px-6 py-12 text-center max-w-md mx-auto w-full">
+    <div class="w-16 h-16 border-4 border-slate-200 border-t-emerald-500 rounded-full animate-spin mb-6"></div>
+    <h2 class="text-xl font-bold text-slate-900 mb-2">Registrando entrega...</h2>
+    <p class="text-sm text-slate-500 max-w-xs">
+      Subiendo foto del documento, guardando en la planilla y enviando correos. No cierres esta ventana.
+    </p>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- PANTALLA 5: ÉXITO + BOTÓN WHATSAPP                                    -->
+  <!-- ===================================================================== -->
+  <section id="screen-success" class="hidden flex-1 flex flex-col items-center justify-center px-6 py-10 text-center max-w-md mx-auto w-full">
+    <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mb-4 shadow-sm">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-9 h-9" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+      </svg>
+    </div>
+
+    <h2 class="text-2xl font-extrabold text-slate-900 mb-1.5">¡Entrega Registrada!</h2>
+    <p class="text-sm text-slate-500 mb-5">
+      Los datos y la foto fueron guardados en la planilla y se enviaron los correos.
+    </p>
+
+    <div id="success-summary" class="w-full bg-white border border-slate-200 rounded-2xl p-4 mb-5 text-left text-sm space-y-1.5 shadow-sm">
+      <!-- Resumen dinámico -->
+    </div>
+
+    <div class="w-full space-y-2.5 mb-6">
+      <a
+        id="btn-whatsapp"
+        href="#"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="w-full py-4 px-5 bg-green-600 hover:bg-green-700 active:scale-[0.98] text-white font-bold text-base rounded-2xl shadow-lg shadow-green-600/20 transition-all flex items-center justify-center gap-2.5"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+          <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+        </svg>
+        <span>Enviar bienvenida por WhatsApp</span>
+      </a>
+
+      <button
+        type="button"
+        id="btn-copy-wa"
+        onclick="copyWhatsAppLink()"
+        class="w-full py-2.5 px-4 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold text-xs rounded-xl border border-emerald-200 transition-colors"
+      >
+        Copiar link de WhatsApp
+      </button>
+    </div>
+
+    <button
+      type="button"
+      onclick="resetForNewRoom()"
+      class="w-full py-4 px-6 bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white font-bold text-base rounded-2xl shadow-md transition-all"
+    >
+      Registrar otra habitación
+    </button>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- PANTALLA 6: ERROR DE CONEXIÓN                                         -->
+  <!-- ===================================================================== -->
+  <section id="screen-error" class="hidden flex-1 flex flex-col items-center justify-center px-6 py-12 text-center max-w-md mx-auto w-full">
+    <div class="w-20 h-20 bg-red-100 text-red-600 rounded-full flex items-center justify-center mb-6">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+      </svg>
+    </div>
+
+    <h2 class="text-2xl font-extrabold text-slate-900 mb-2">Error de conexión</h2>
+    <p class="text-sm text-slate-500 mb-3">
+      No se pudo completar el registro. Verifica tu conexión a internet e inténtalo de nuevo (tus datos y foto siguen guardados).
+    </p>
+    <p id="error-detail" class="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl p-3 mb-8 w-full break-words"></p>
+
+    <div class="w-full space-y-3">
+      <button
+        type="button"
+        onclick="submitForm()"
+        class="w-full py-4 px-6 bg-slate-900 text-white font-bold text-base rounded-2xl shadow-md active:scale-[0.98] transition-all"
+      >
+        Reintentar envío
+      </button>
+      <button
+        type="button"
+        onclick="showScreen('form')"
+        class="w-full py-3.5 px-6 bg-white border border-slate-200 text-slate-700 font-semibold text-sm rounded-2xl active:scale-[0.98] transition-all"
+      >
+        Volver al formulario
+      </button>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA DE LA APLICACIÓN                                               -->
+  <!-- ===================================================================== -->
+  <script>
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxyLvkqvljg5wovkRmJ04s-NuOS2p5QmH0WHB9B4I72B7JXEdHuNHqlt0u_N5NJ5LRwig/exec";
+    const ACCESS_PIN = "2512";
+
+    const WHATSAPP_CONFIG = {
+      linkReglamento: "[enlace]",
+      telefonoJesuha: "12345679",
+      telefonoAngelica: "1234569",
+      telefonoAngel: "123456789",
+      telefonoAdministracion: "123456789"
+    };
+
+    const HABITACIONES_POR_CASA = {
+      "Parral": [
+        "P01", "P02", "P03", "P04", "P05", "P06", "P07", "P08", "P09", "P10",
+        "P11", "P12", "P13", "P14", "P15", "P16", "P17", "P18", "P19", "P20",
+        "P21", "P22", "P23", "P24", "P25", "P26", "P27", "P28", "P29"
+      ],
+      "Hodie": [
+        "H01", "H02", "H03"
+      ],
+      "Malebran": [
+        "M0", "M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08", "M09"
+      ],
+      "Los Paltos": [
+        "LP01", "LP02", "LP03", "LP04", "LP05", "LP06", "LP07", "LP08", "LP09", "LP10"
+      ]
+    };
+
+    let currentPin = "";
+    let currentStepIdx = 0;
+    let lastGeneratedWhatsAppUrl = "";
+
+    const initialFormData = {
+      trabajador: "",
+      casa: "",
+      habitacion: "",
+      nombreCompleto: "",
+      fechaNacimiento: "",
+      tipoDocumento: "",
+      numeroDocumento: "",
+      fotoDocumento: "",
+      nacionalidad: "",
+      nacionalidadOtro: "",
+      telefono: "569",
+      correo: "",
+      tipoContrato: "",
+      valorArriendo: "",
+      valorGarantia: "",
+      diaPago: "",
+      emergenciaNombre: "",
+      emergenciaTelefono: "569",
+      emergenciaNacionalidad: "",
+      emergenciaParentesco: "",
+      comentarios: ""
+    };
+
+    let formData = { ...initialFormData };
+
+    const steps = [
+      {
+        id: 1,
+        key: "trabajador",
+        label: "Trabajador que entrega",
+        subtitle: "Selecciona tu nombre de la lista",
+        type: "select",
+        required: true,
+        options: ["Jesuhá", "Ángel", "Nubia", "Enrique", "Angélica", "Bayron", "Mariángel"]
+      },
+      {
+        id: 2,
+        key: "casa",
+        label: "Casa",
+        subtitle: "Selecciona la propiedad donde se entrega la habitación",
+        type: "buttons",
+        required: true,
+        options: ["Parral", "Malebran", "Hodie", "Los Paltos"]
+      },
+      {
+        id: 3,
+        key: "habitacion",
+        label: "Número de habitación",
+        getSubtitle: () => `Selecciona la habitación correspondiente a Casa ${formData.casa || ""}`,
+        type: "select",
+        required: true,
+        getOptions: () => HABITACIONES_POR_CASA[formData.casa] || []
+      },
+      {
+        id: 4,
+        key: "nombreCompleto",
+        label: "Nombre completo del arrendatario",
+        subtitle: "Nombres y apellidos tal como aparecen en su documento",
+        type: "text",
+        placeholder: "Ej: Juan Pérez González",
+        required: true
+      },
+      {
+        id: 5,
+        key: "fechaNacimiento",
+        label: "Fecha de nacimiento",
+        subtitle: "Selecciona la fecha de nacimiento del arrendatario",
+        type: "date",
+        required: true
+      },
+      {
+        id: 6,
+        key: "tipoDocumento",
+        label: "Tipo de documento de identificación",
+        subtitle: "Selecciona el documento presentado",
+        type: "buttons",
+        required: true,
+        options: ["Cédula", "Pasaporte"]
+      },
+      {
+        id: 7,
+        key: "numeroDocumento",
+        label: "Número de documento de identificación",
+        subtitle: "Ingresa el RUT, Cédula o N° de Pasaporte",
+        type: "text",
+        placeholder: "Ej: 12.345.678-9 o P1234567",
+        required: true
+      },
+      {
+        id: 8,
+        key: "fotoDocumento",
+        label: "Foto del documento de identificación",
+        subtitle: "Toma una foto clara y legible del documento",
+        type: "photo",
+        required: true
+      },
+      {
+        id: 9,
+        key: "nacionalidad",
+        label: "País de nacionalidad",
+        subtitle: "Selecciona el país de origen",
+        type: "select",
+        required: true,
+        options: ["Chile", "Venezuela", "Colombia", "Perú", "Otro"]
+      },
+      {
+        id: 10,
+        key: "nacionalidadOtro",
+        label: "Si es otro, escribir país",
+        subtitle: "Campo opcional: especifica la nacionalidad",
+        type: "text",
+        placeholder: "Ej: Argentina, Bolivia, Ecuador...",
+        required: false,
+        conditional: true
+      },
+      {
+        id: 11,
+        key: "telefono",
+        label: "Número de teléfono",
+        subtitle: "Ingresa el número con código de país, sin el signo +",
+        type: "tel",
+        placeholder: "Ej: 56912345678",
+        required: true
+      },
+      {
+        id: 12,
+        key: "correo",
+        label: "Correo electrónico",
+        subtitle: "Aquí enviaremos la copia de contrato y bienvenida",
+        type: "email",
+        placeholder: "ejemplo@correo.com",
+        required: true
+      },
+      {
+        id: 13,
+        key: "tipoContrato",
+        label: "Tipo de contrato",
+        subtitle: "Selecciona la modalidad de pago acordada",
+        type: "buttons",
+        required: true,
+        options: ["Mensual", "Semanal"]
+      },
+      {
+        id: 14,
+        key: "valorArriendo",
+        label: "Valor de arriendo",
+        subtitle: "Ingresa el monto numérico sin puntos ni símbolos",
+        type: "currency",
+        placeholder: "Ej: 220000",
+        required: true
+      },
+      {
+        id: 15,
+        key: "valorGarantia",
+        label: "Valor garantía",
+        subtitle: "Ingresa el monto numérico de la garantía",
+        type: "currency",
+        placeholder: "Ej: 100000",
+        required: true
+      },
+      {
+        id: 16,
+        key: "diaPago",
+        label: "Día de pago",
+        subtitle: "Número de día en que corresponde pagar",
+        type: "number",
+        placeholder: "Ej: 5",
+        required: true
+      },
+      {
+        id: 17,
+        section: "Contacto de Emergencia",
+        key: "emergenciaNombre",
+        label: "Nombre contacto de emergencia",
+        subtitle: "Persona a contactar en caso de urgencia",
+        type: "text",
+        placeholder: "Ej: María González",
+        required: true
+      },
+      {
+        id: 18,
+        section: "Contacto de Emergencia",
+        key: "emergenciaTelefono",
+        label: "Número de teléfono",
+        subtitle: "Teléfono del contacto de emergencia, sin el signo +",
+        type: "tel",
+        placeholder: "Ej: 56987654321",
+        required: true
+      },
+      {
+        id: 19,
+        section: "Contacto de Emergencia",
+        key: "emergenciaNacionalidad",
+        label: "País / Nacionalidad",
+        subtitle: "País de origen del contacto de emergencia",
+        type: "text",
+        placeholder: "Ej: Chile / Venezuela",
+        required: true
+      },
+      {
+        id: 20,
+        section: "Contacto de Emergencia",
+        key: "emergenciaParentesco",
+        label: "Parentesco",
+        subtitle: "Relación con el arrendatario",
+        type: "text",
+        placeholder: "Ej: Madre, Hermano, Pareja, Amigo",
+        required: true
+      },
+      {
+        id: 21,
+        key: "comentarios",
+        label: "Comentarios (opcional)",
+        subtitle: "Agrega observaciones sobre cuotas de garantía, estado de la habitación u otros acuerdos",
+        type: "textarea",
+        placeholder: "Ej: Garantía pactada en 2 cuotas de $50.000. Se entrega juego de 2 llaves...",
+        required: false
+      }
+    ];
+
+    // =========================================================================
+    // NAVEGACIÓN ENTRE PANTALLAS
+    // =========================================================================
+    function showScreen(screenName) {
+      const screens = ["home", "pin", "form", "loading", "success", "error"];
+      screens.forEach(s => {
+        document.getElementById(`screen-${s}`).classList.add("hidden");
+      });
+      document.getElementById(`screen-${screenName}`).classList.remove("hidden");
+    }
+
+    // =========================================================================
+    // LÓGICA DE PIN (2512)
+    // =========================================================================
+    function openPinModal() {
+      currentPin = "";
+      updatePinUI();
+      document.getElementById("pin-error").classList.add("opacity-0");
+      showScreen("pin");
+    }
+
+    function pressPin(digit) {
+      if (currentPin.length >= 4) return;
+      currentPin += digit;
+      document.getElementById("pin-error").classList.add("opacity-0");
+      updatePinUI();
+
+      if (currentPin.length === 4) {
+        setTimeout(verifyPin, 150);
+      }
+    }
+
+    function backspacePin() {
+      currentPin = currentPin.slice(0, -1);
+      updatePinUI();
+    }
+
+    function clearPin() {
+      currentPin = "";
+      document.getElementById("pin-error").classList.add("opacity-0");
+      updatePinUI();
+    }
+
+    function updatePinUI() {
+      const boxes = document.querySelectorAll(".pin-box");
+      boxes.forEach((box, idx) => {
+        if (idx < currentPin.length) {
+          box.textContent = "•";
+          box.classList.add("border-slate-900", "bg-slate-900", "text-white");
+          box.classList.remove("border-slate-200", "bg-white", "text-slate-900");
+        } else {
+          box.textContent = "";
+          box.classList.remove("border-slate-900", "bg-slate-900", "text-white");
+          box.classList.add("border-slate-200", "bg-white", "text-slate-900");
+        }
+      });
+    }
+
+    function verifyPin() {
+      if (currentPin === ACCESS_PIN) {
+        currentStepIdx = 0;
+        renderStep();
+        showScreen("form");
+      } else {
+        const dotsContainer = document.getElementById("pin-dots");
+        const errorMsg = document.getElementById("pin-error");
+        dotsContainer.classList.add("animate-shake");
+        errorMsg.classList.remove("opacity-0");
+        setTimeout(() => {
+          dotsContainer.classList.remove("animate-shake");
+          currentPin = "";
+          updatePinUI();
+        }, 450);
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (!document.getElementById("screen-pin").classList.contains("hidden")) {
+        if (/^[0-9]$/.test(e.key)) pressPin(e.key);
+        if (e.key === "Backspace") backspacePin();
+      }
+    });
+
+    // =========================================================================
+    // RENDERIZADO DEL FORMULARIO PASO A PASO
+    // =========================================================================
+    function renderStep() {
+      const step = steps[currentStepIdx];
+      const container = document.getElementById("step-container");
+      const currentValue = formData[step.key] || "";
+      const subtitleText = step.getSubtitle ? step.getSubtitle() : step.subtitle;
+
+      const isOtherCountry = formData.nacionalidad === "Otro";
+      const totalVisibleSteps = isOtherCountry ? 21 : 20;
+      let visibleStepNumber = currentStepIdx + 1;
+      if (!isOtherCountry && currentStepIdx > 9) {
+        visibleStepNumber = currentStepIdx;
+      }
+
+      document.getElementById("step-counter").textContent = `Paso ${visibleStepNumber} de ${totalVisibleSteps}`;
+      const progressPct = Math.round((visibleStepNumber / totalVisibleSteps) * 100);
+      document.getElementById("progress-bar").style.width = `${progressPct}%`;
+
+      const btnPrev = document.getElementById("btn-prev");
+      btnPrev.style.visibility = currentStepIdx === 0 ? "hidden" : "visible";
+
+      const btnNext = document.getElementById("btn-next");
+      const btnNextText = document.getElementById("btn-next-text");
+      const btnNextIcon = document.getElementById("btn-next-icon");
+
+      if (currentStepIdx === steps.length - 1) {
+        btnNextText.textContent = "Registrar Entrega";
+        btnNext.classList.remove("bg-slate-900");
+        btnNext.classList.add("bg-emerald-600", "hover:bg-emerald-700");
+        btnNextIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />`;
+      } else {
+        btnNextText.textContent = "Siguiente";
+        btnNext.classList.add("bg-slate-900");
+        btnNext.classList.remove("bg-emerald-600", "hover:bg-emerald-700");
+        btnNextIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />`;
+      }
+
+      const sectionBadge = step.section
+        ? `<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold uppercase tracking-wider mb-3 w-fit">
+             <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+               <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+             </svg>
+             ${step.section}
+           </div>`
+        : "";
+
+      let inputHtml = "";
+
+      if (step.type === "select") {
+        const selectOptions = step.getOptions ? step.getOptions() : (step.options || []);
+        const optionsHtml = selectOptions
+          .map(opt => `<option value="${opt}" ${currentValue === opt ? "selected" : ""}>${opt}</option>`)
+          .join("");
+        inputHtml = `
+          <div class="relative">
+            <select
+              id="field-input"
+              onchange="updateValue(this.value)"
+              class="w-full appearance-none bg-white border-2 border-slate-200 focus:border-slate-900 focus:outline-none rounded-2xl px-4 py-4 pr-10 text-lg font-semibold text-slate-900 transition-colors shadow-sm"
+            >
+              <option value="" disabled ${!currentValue ? "selected" : ""}>Selecciona una opción...</option>
+              ${optionsHtml}
+            </select>
+            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-500">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </div>
+        `;
+      } else if (step.type === "buttons") {
+        const buttonsHtml = step.options.map(opt => {
+          const isSelected = currentValue === opt;
+          const activeClasses = isSelected
+            ? "border-slate-900 bg-slate-900 text-white shadow-md"
+            : "border-slate-200 bg-white text-slate-800 hover:border-slate-300";
+          const checkIcon = isSelected
+            ? `<span class="w-6 h-6 rounded-full bg-emerald-400 text-slate-900 flex items-center justify-center">
+                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+               </span>`
+            : `<span class="w-6 h-6 rounded-full border-2 border-slate-200"></span>`;
+
+          return `
+            <button
+              type="button"
+              onclick="selectButtonOption('${opt}')"
+              class="w-full p-4 rounded-2xl border-2 font-bold text-lg flex items-center justify-between transition-all active:scale-[0.98] ${activeClasses}"
+            >
+              <span>${opt}</span>
+              ${checkIcon}
+            </button>
+          `;
+        }).join("");
+
+        inputHtml = `<div class="space-y-3">${buttonsHtml}</div>`;
+      } else if (step.type === "photo") {
+        if (currentValue) {
+          inputHtml = `
+            <div class="space-y-3">
+              <div class="relative rounded-2xl overflow-hidden border-2 border-emerald-500 bg-slate-900 shadow-md">
+                <img src="${currentValue}" alt="Foto del documento" class="w-full max-h-64 object-contain mx-auto" />
+                <div class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 flex items-center justify-center gap-1.5">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                  <span>Foto capturada correctamente</span>
+                </div>
+              </div>
+              <label class="w-full py-3.5 px-4 rounded-2xl border-2 border-slate-300 bg-white text-slate-700 font-bold text-sm flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span>Volver a tomar foto</span>
+                <input type="file" accept="image/*" capture="environment" onchange="handlePhotoCapture(this)" class="hidden" />
+              </label>
+            </div>
+          `;
+        } else {
+          inputHtml = `
+            <label class="w-full py-10 px-6 rounded-2xl border-2 border-dashed border-slate-300 hover:border-slate-900 bg-white flex flex-col items-center justify-center text-center cursor-pointer active:scale-[0.98] transition-all shadow-sm">
+              <div class="w-16 h-16 rounded-full bg-slate-900 text-emerald-400 flex items-center justify-center mb-3 shadow-md">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+              </div>
+              <span class="text-base font-bold text-slate-900 mb-1">Tocar para abrir cámara</span>
+              <span class="text-xs text-slate-500">Enfoca bien el documento por el frente</span>
+              <input type="file" accept="image/*" capture="environment" onchange="handlePhotoCapture(this)" class="hidden" />
+            </label>
+          `;
+        }
+      } else if (step.type === "textarea") {
+        inputHtml = `
+          <textarea
+            id="field-input"
+            rows="4"
+            placeholder="${step.placeholder || ""}"
+            oninput="updateValue(this.value)"
+            class="w-full bg-white border-2 border-slate-200 focus:border-slate-900 focus:outline-none rounded-2xl px-4 py-3.5 text-base font-medium text-slate-900 transition-colors shadow-sm resize-none"
+          >${currentValue}</textarea>
+        `;
+      } else if (step.type === "currency") {
+        const formattedPreview = currentValue
+          ? `$ ${Number(currentValue).toLocaleString("es-CL")}`
+          : "$ 0";
+        inputHtml = `
+          <div>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 font-bold text-lg">$</span>
+              <input
+                id="field-input"
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9]*"
+                value="${currentValue}"
+                placeholder="${step.placeholder}"
+                oninput="handleCurrencyInput(this.value)"
+                onkeydown="handleEnterKey(event)"
+                class="w-full bg-white border-2 border-slate-200 focus:border-slate-900 focus:outline-none rounded-2xl pl-9 pr-4 py-4 text-lg font-semibold text-slate-900 transition-colors shadow-sm"
+              />
+            </div>
+            <p id="currency-preview" class="text-xs font-semibold text-emerald-700 mt-2 pl-1">
+              Monto ingresado: ${formattedPreview}
+            </p>
+          </div>
+        `;
+      } else if (step.type === "tel") {
+        inputHtml = `
+          <input
+            id="field-input"
+            type="tel"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            value="${currentValue}"
+            placeholder="${step.placeholder}"
+            oninput="handlePhoneInput(this)"
+            onkeydown="handleEnterKey(event)"
+            class="w-full bg-white border-2 border-slate-200 focus:border-slate-900 focus:outline-none rounded-2xl px-4 py-4 text-lg font-semibold text-slate-900 transition-colors shadow-sm"
+          />
+        `;
+      } else {
+        const inputMode = step.type === "number" ? 'inputmode="numeric" pattern="[0-9]*"' : "";
+        const htmlType = step.type === "number" ? "text" : step.type;
+        inputHtml = `
+          <input
+            id="field-input"
+            type="${htmlType}"
+            ${inputMode}
+            value="${currentValue}"
+            placeholder="${step.placeholder || ""}"
+            oninput="updateValue(this.value)"
+            onkeydown="handleEnterKey(event)"
+            class="w-full bg-white border-2 border-slate-200 focus:border-slate-900 focus:outline-none rounded-2xl px-4 py-4 text-lg font-semibold text-slate-900 transition-colors shadow-sm"
+          />
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="step-enter">
+          ${sectionBadge}
+          <h2 class="text-2xl font-extrabold text-slate-900 leading-tight mb-1.5">${step.label}</h2>
+          <p class="text-sm text-slate-500 mb-6">${subtitleText}</p>
+          ${inputHtml}
+          <p id="field-error" class="hidden text-red-600 text-sm font-semibold mt-3 flex items-center gap-1.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <span id="field-error-text">Este campo es obligatorio.</span>
+          </p>
+        </div>
+      `;
+
+      const inputEl = document.getElementById("field-input");
+      if (inputEl && ["text", "email", "tel", "currency", "number", "textarea"].includes(step.type)) {
+        setTimeout(() => {
+          inputEl.focus();
+          if (step.type === "tel") {
+            const len = inputEl.value.length;
+            inputEl.setSelectionRange(len, len);
+          }
+        }, 50);
+      }
+    }
+
+    // =========================================================================
+    // CAPTURA Y COMPRESIÓN DE FOTO DEL DOCUMENTO
+    // =========================================================================
+    function handlePhotoCapture(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          const MAX_WIDTH = 1280;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > MAX_WIDTH) {
+            height = Math.round((height * MAX_WIDTH) / width);
+            width = MAX_WIDTH;
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+
+          formData.fotoDocumento = canvas.toDataURL("image/jpeg", 0.75);
+          renderStep();
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // =========================================================================
+    // MANEJO DE VALORES Y VALIDACIONES
+    // =========================================================================
+    function updateValue(val) {
+      const step = steps[currentStepIdx];
+      if (step.type === "number") {
+        val = val.replace(/\D/g, "");
+        const inputEl = document.getElementById("field-input");
+        if (inputEl) inputEl.value = val;
+      }
+      formData[step.key] = val;
+      hideFieldError();
+    }
+
+    function handleCurrencyInput(val) {
+      const clean = val.replace(/\D/g, "");
+      const step = steps[currentStepIdx];
+      formData[step.key] = clean;
+      const inputEl = document.getElementById("field-input");
+      if (inputEl) inputEl.value = clean;
+      const previewEl = document.getElementById("currency-preview");
+      if (previewEl) {
+        previewEl.textContent = clean
+          ? `Monto ingresado: $ ${Number(clean).toLocaleString("es-CL")}`
+          : "Monto ingresado: $ 0";
+      }
+      hideFieldError();
+    }
+
+    function handlePhoneInput(el) {
+      const cleanDigits = el.value.replace(/\D/g, "");
+      el.value = cleanDigits;
+      const step = steps[currentStepIdx];
+      formData[step.key] = cleanDigits;
+      hideFieldError();
+    }
+
+    function selectButtonOption(option) {
+      const step = steps[currentStepIdx];
+      formData[step.key] = option;
+
+      if (step.key === "casa") {
+        const habitacionesValidas = HABITACIONES_POR_CASA[option] || [];
+        if (!habitacionesValidas.includes(formData.habitacion)) {
+          formData.habitacion = "";
+        }
+      }
+
+      renderStep();
+    }
+
+    function handleEnterKey(e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        nextStep();
+      }
+    }
+
+    function showFieldError(msg) {
+      const errorEl = document.getElementById("field-error");
+      const errorText = document.getElementById("field-error-text");
+      if (errorEl && errorText) {
+        errorText.textContent = msg;
+        errorEl.classList.remove("hidden");
+        errorEl.classList.add("animate-shake");
+        setTimeout(() => errorEl.classList.remove("animate-shake"), 350);
+      }
+    }
+
+    function hideFieldError() {
+      const errorEl = document.getElementById("field-error");
+      if (errorEl) errorEl.classList.add("hidden");
+    }
+
+    function validateCurrentStep() {
+      const step = steps[currentStepIdx];
+      const val = (formData[step.key] || "").trim();
+
+      if (!step.required) return true;
+
+      if (step.type === "photo" && !val) {
+        showFieldError("Debes tomar una foto del documento para continuar.");
+        return false;
+      }
+
+      if (!val) {
+        showFieldError("Por favor completa este campo para continuar.");
+        return false;
+      }
+
+      if (step.type === "tel") {
+        const digits = val.replace(/\D/g, "");
+        if (digits.length < 8) {
+          showFieldError("Ingresa un número de teléfono válido sin el signo + (mínimo 8 dígitos).");
+          return false;
+        }
+      }
+
+      if (step.type === "email") {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(val)) {
+          showFieldError("Ingresa un correo electrónico con formato válido.");
+          return false;
+        }
+      }
+
+      if (step.key === "diaPago") {
+        const day = Number(val);
+        if (day < 1 || day > 31) {
+          showFieldError("Ingresa un día válido entre 1 y 31.");
+          return false;
+        }
+      }
+
+      return true;
+    }
+
+    function nextStep() {
+      if (!validateCurrentStep()) return;
+
+      if (currentStepIdx === 8) {
+        if (formData.nacionalidad === "Otro") {
+          currentStepIdx = 9;
+        } else {
+          formData.nacionalidadOtro = "";
+          currentStepIdx = 10;
+        }
+        renderStep();
+        return;
+      }
+
+      if (currentStepIdx < steps.length - 1) {
+        currentStepIdx++;
+        renderStep();
+      } else {
+        submitForm();
+      }
+    }
+
+    function prevStep() {
+      if (currentStepIdx === 0) return;
+
+      if (currentStepIdx === 10 && formData.nacionalidad !== "Otro") {
+        currentStepIdx = 8;
+      } else {
+        currentStepIdx--;
+      }
+      renderStep();
+    }
+
+    // =========================================================================
+    // GENERADOR DE LINK DE WHATSAPP
+    // =========================================================================
+    function buildWhatsAppUrl(telefonoSinMas) {
+      const cleanPhone = String(telefonoSinMas || "").replace(/\D/g, "");
+      const mensaje = [
+        "Bienvenido/a",
+        "Este es el número de la administración, te enviaremos por este medio los recibos de los pagos que realices.",
+        `Te adjuntamos el link con el reglamento de la casa. ${WHATSAPP_CONFIG.linkReglamento}`,
+        "Si necesitas algo o hay alguna emergencia puedes contactarte con:",
+        `Jesuhá: ${WHATSAPP_CONFIG.telefonoJesuha}`,
+        `Ángélica: ${WHATSAPP_CONFIG.telefonoAngelica}`,
+        `Ángel:${WHATSAPP_CONFIG.telefonoAngel}`,
+        `Administración: solo para información de pagos ${WHATSAPP_CONFIG.telefonoAdministracion}`,
+        "Te hemos adjuntado un mail con la información relevante de la casa ",
+        "Esperamos que tu estadía en nuestra casa sea grata.",
+        "Administración Nuestro Sitio."
+      ].join("\n");
+
+      return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(mensaje)}`;
+    }
+
+    function copyWhatsAppLink() {
+      if (!lastGeneratedWhatsAppUrl) return;
+      navigator.clipboard.writeText(lastGeneratedWhatsAppUrl).then(() => {
+        const btn = document.getElementById("btn-copy-wa");
+        btn.textContent = "¡Link copiado al portapapeles!";
+        setTimeout(() => {
+          btn.textContent = "Copiar link de WhatsApp";
+        }, 2500);
+      });
+    }
+
+    // =========================================================================
+    // ENVÍO DE DATOS A GOOGLE APPS SCRIPT
+    // =========================================================================
+    async function submitForm() {
+      showScreen("loading");
+
+      const payload = {
+        ...formData,
+        trabajador: formData.trabajador.trim(),
+        casa: formData.casa.trim(),
+        habitacion: formData.habitacion.trim(),
+        nombreCompleto: formData.nombreCompleto.trim(),
+        numeroDocumento: formData.numeroDocumento.trim(),
+        nacionalidadOtro: formData.nacionalidadOtro.trim(),
+        telefono: formData.telefono.replace(/\D/g, ""),
+        correo: formData.correo.trim(),
+        emergenciaNombre: formData.emergenciaNombre.trim(),
+        emergenciaTelefono: formData.emergenciaTelefono.replace(/\D/g, ""),
+        emergenciaNacionalidad: formData.emergenciaNacionalidad.trim(),
+        emergenciaParentesco: formData.emergenciaParentesco.trim(),
+        comentarios: formData.comentarios.trim()
+      };
+
+      try {
+        const response = await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+          throw new Error(`Error HTTP ${response.status}`);
+        }
+
+        const result = await response.json();
+
+        if (result.status === "success") {
+          lastGeneratedWhatsAppUrl = result.whatsappUrl || buildWhatsAppUrl(payload.telefono);
+          document.getElementById("btn-whatsapp").href = lastGeneratedWhatsAppUrl;
+
+          document.getElementById("success-summary").innerHTML = `
+            <div class="flex justify-between"><span class="text-slate-500">Casa:</span><span class="font-bold text-slate-900">${payload.casa}</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Habitación:</span><span class="font-bold text-slate-900">${payload.habitacion}</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Arrendatario:</span><span class="font-bold text-slate-900">${payload.nombreCompleto}</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Teléfono:</span><span class="font-bold text-slate-900">${payload.telefono}</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Entregó:</span><span class="font-bold text-slate-900">${payload.trabajador}</span></div>
+          `;
+          showScreen("success");
+        } else {
+          throw new Error(result.message || "Error desconocido en el servidor.");
+        }
+      } catch (err) {
+        document.getElementById("error-detail").textContent = err.message;
+        showScreen("error");
+      }
+    }
+
+    function resetForNewRoom() {
+      formData = { ...initialFormData };
+      lastGeneratedWhatsAppUrl = "";
+      currentStepIdx = 0;
+      renderStep();
+      showScreen("form");
+    }
+  </script>
+</body>
+</html>
