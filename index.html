@@ -148,7 +148,7 @@
     <header class="sticky top-0 z-10 bg-slate-50/95 backdrop-blur-sm px-6 pt-5 pb-3 border-b border-slate-200/70">
       <div class="flex items-center justify-between mb-2">
         <span class="text-xs font-extrabold tracking-wide uppercase text-slate-900">Nuestra Casa</span>
-        <span id="step-counter" class="text-xs font-semibold text-slate-500">Paso 1 de 20</span>
+        <span id="step-counter" class="text-xs font-semibold text-slate-500">Paso 1 de 21</span>
       </div>
       <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
         <div id="progress-bar" class="h-full bg-emerald-500 transition-all duration-300 rounded-full" style="width: 5%;"></div>
@@ -194,7 +194,7 @@
   </section>
 
   <!-- ===================================================================== -->
-  <!-- PANTALLA 5: ÉXITO + BOTÓN WHATSAPP                                    -->
+  <!-- PANTALLA 5: ÉXITO                                                     -->
   <!-- ===================================================================== -->
   <section id="screen-success" class="hidden flex-1 flex flex-col items-center justify-center px-6 py-10 text-center max-w-md mx-auto w-full">
     <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mb-4 shadow-sm">
@@ -205,35 +205,11 @@
 
     <h2 class="text-2xl font-extrabold text-slate-900 mb-1.5">¡Entrega Registrada!</h2>
     <p class="text-sm text-slate-500 mb-5">
-      Los datos y la foto fueron guardados en la planilla y se enviaron los correos.
+      Los datos, la foto y el link de bienvenida por WhatsApp quedaron guardados en la planilla.
     </p>
 
-    <div id="success-summary" class="w-full bg-white border border-slate-200 rounded-2xl p-4 mb-5 text-left text-sm space-y-1.5 shadow-sm">
+    <div id="success-summary" class="w-full bg-white border border-slate-200 rounded-2xl p-4 mb-6 text-left text-sm space-y-1.5 shadow-sm">
       <!-- Resumen dinámico -->
-    </div>
-
-    <div class="w-full space-y-2.5 mb-6">
-      <a
-        id="btn-whatsapp"
-        href="#"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="w-full py-4 px-5 bg-green-600 hover:bg-green-700 active:scale-[0.98] text-white font-bold text-base rounded-2xl shadow-lg shadow-green-600/20 transition-all flex items-center justify-center gap-2.5"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 fill-current" viewBox="0 0 24 24">
-          <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
-        </svg>
-        <span>Enviar bienvenida por WhatsApp</span>
-      </a>
-
-      <button
-        type="button"
-        id="btn-copy-wa"
-        onclick="copyWhatsAppLink()"
-        class="w-full py-2.5 px-4 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold text-xs rounded-xl border border-emerald-200 transition-colors"
-      >
-        Copiar link de WhatsApp
-      </button>
     </div>
 
     <button
@@ -286,14 +262,6 @@
     const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxyLvkqvljg5wovkRmJ04s-NuOS2p5QmH0WHB9B4I72B7JXEdHuNHqlt0u_N5NJ5LRwig/exec";
     const ACCESS_PIN = "2512";
 
-    const WHATSAPP_CONFIG = {
-      linkReglamento: "[enlace]",
-      telefonoJesuha: "12345679",
-      telefonoAngelica: "1234569",
-      telefonoAngel: "123456789",
-      telefonoAdministracion: "123456789"
-    };
-
     const HABITACIONES_POR_CASA = {
       "Parral": [
         "P01", "P02", "P03", "P04", "P05", "P06", "P07", "P08", "P09", "P10",
@@ -313,7 +281,6 @@
 
     let currentPin = "";
     let currentStepIdx = 0;
-    let lastGeneratedWhatsAppUrl = "";
 
     const initialFormData = {
       trabajador: "",
@@ -331,6 +298,7 @@
       tipoContrato: "",
       valorArriendo: "",
       valorGarantia: "",
+      cuotasGarantia: "",
       diaPago: "",
       emergenciaNombre: "",
       emergenciaTelefono: "569",
@@ -478,6 +446,15 @@
       },
       {
         id: 16,
+        key: "cuotasGarantia",
+        label: "Cuotas de pago de la garantía",
+        subtitle: "Indica en cuántas cuotas se pagará la garantía",
+        type: "installments",
+        placeholder: "Ej: 1 o 2",
+        required: true
+      },
+      {
+        id: 17,
         key: "diaPago",
         label: "Día de pago",
         subtitle: "Número de día en que corresponde pagar",
@@ -486,7 +463,7 @@
         required: true
       },
       {
-        id: 17,
+        id: 18,
         section: "Contacto de Emergencia",
         key: "emergenciaNombre",
         label: "Nombre contacto de emergencia",
@@ -496,7 +473,7 @@
         required: true
       },
       {
-        id: 18,
+        id: 19,
         section: "Contacto de Emergencia",
         key: "emergenciaTelefono",
         label: "Número de teléfono",
@@ -506,7 +483,7 @@
         required: true
       },
       {
-        id: 19,
+        id: 20,
         section: "Contacto de Emergencia",
         key: "emergenciaNacionalidad",
         label: "País / Nacionalidad",
@@ -516,7 +493,7 @@
         required: true
       },
       {
-        id: 20,
+        id: 21,
         section: "Contacto de Emergencia",
         key: "emergenciaParentesco",
         label: "Parentesco",
@@ -526,12 +503,12 @@
         required: true
       },
       {
-        id: 21,
+        id: 22,
         key: "comentarios",
         label: "Comentarios (opcional)",
-        subtitle: "Agrega observaciones sobre cuotas de garantía, estado de la habitación u otros acuerdos",
+        subtitle: "Agrega observaciones sobre estado de la habitación u otros acuerdos",
         type: "textarea",
-        placeholder: "Ej: Garantía pactada en 2 cuotas de $50.000. Se entrega juego de 2 llaves...",
+        placeholder: "Ej: Se entrega juego de 2 llaves, cama equipada...",
         required: false
       }
     ];
@@ -620,6 +597,46 @@
     });
 
     // =========================================================================
+    // CÁLCULO INFORMATIVO DE CUOTAS DE GARANTÍA
+    // =========================================================================
+    function getInstallmentInfoHtml(cuotasVal) {
+      const garantia = Number(formData.valorGarantia) || 0;
+      const cuotas = Number(cuotasVal) || 0;
+
+      if (cuotas >= 1) {
+        const porCuota = Math.round(garantia / cuotas);
+        return `
+          <div class="flex items-center justify-between text-xs text-emerald-800 mb-1">
+            <span>Garantía total:</span>
+            <span class="font-bold">$ ${garantia.toLocaleString("es-CL")}</span>
+          </div>
+          <div class="flex items-center justify-between text-sm text-emerald-950 font-extrabold pt-1 border-t border-emerald-200/70">
+            <span>Valor referencial por cuota:</span>
+            <span>$ ${porCuota.toLocaleString("es-CL")}</span>
+          </div>
+        `;
+      }
+
+      return `
+        <p class="text-xs text-slate-500">
+          Garantía ingresada: <strong class="text-slate-700">$ ${garantia.toLocaleString("es-CL")}</strong>. Digita el número de cuotas para ver el valor de cada una.
+        </p>
+      `;
+    }
+
+    function handleInstallmentsInput(val) {
+      const clean = val.replace(/\D/g, "");
+      formData.cuotasGarantia = clean;
+      const inputEl = document.getElementById("field-input");
+      if (inputEl) inputEl.value = clean;
+      const previewEl = document.getElementById("installment-preview");
+      if (previewEl) {
+        previewEl.innerHTML = getInstallmentInfoHtml(clean);
+      }
+      hideFieldError();
+    }
+
+    // =========================================================================
     // RENDERIZADO DEL FORMULARIO PASO A PASO
     // =========================================================================
     function renderStep() {
@@ -629,7 +646,7 @@
       const subtitleText = step.getSubtitle ? step.getSubtitle() : step.subtitle;
 
       const isOtherCountry = formData.nacionalidad === "Otro";
-      const totalVisibleSteps = isOtherCountry ? 21 : 20;
+      const totalVisibleSteps = isOtherCountry ? 22 : 21;
       let visibleStepNumber = currentStepIdx + 1;
       if (!isOtherCountry && currentStepIdx > 9) {
         visibleStepNumber = currentStepIdx;
@@ -788,6 +805,25 @@
             </p>
           </div>
         `;
+      } else if (step.type === "installments") {
+        inputHtml = `
+          <div>
+            <input
+              id="field-input"
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              value="${currentValue}"
+              placeholder="${step.placeholder}"
+              oninput="handleInstallmentsInput(this.value)"
+              onkeydown="handleEnterKey(event)"
+              class="w-full bg-white border-2 border-slate-200 focus:border-slate-900 focus:outline-none rounded-2xl px-4 py-4 text-lg font-semibold text-slate-900 transition-colors shadow-sm"
+            />
+            <div id="installment-preview" class="mt-3 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200/80">
+              ${getInstallmentInfoHtml(currentValue)}
+            </div>
+          </div>
+        `;
       } else if (step.type === "tel") {
         inputHtml = `
           <input
@@ -835,7 +871,7 @@
       `;
 
       const inputEl = document.getElementById("field-input");
-      if (inputEl && ["text", "email", "tel", "currency", "number", "textarea"].includes(step.type)) {
+      if (inputEl && ["text", "email", "tel", "currency", "installments", "number", "textarea"].includes(step.type)) {
         setTimeout(() => {
           inputEl.focus();
           if (step.type === "tel") {
@@ -970,6 +1006,14 @@
         return false;
       }
 
+      if (step.type === "installments") {
+        const cuotas = Number(val);
+        if (cuotas < 1) {
+          showFieldError("Ingresa un número de cuotas válido (mínimo 1).");
+          return false;
+        }
+      }
+
       if (step.type === "tel") {
         const digits = val.replace(/\D/g, "");
         if (digits.length < 8) {
@@ -1031,39 +1075,6 @@
     }
 
     // =========================================================================
-    // GENERADOR DE LINK DE WHATSAPP
-    // =========================================================================
-    function buildWhatsAppUrl(telefonoSinMas) {
-      const cleanPhone = String(telefonoSinMas || "").replace(/\D/g, "");
-      const mensaje = [
-        "Bienvenido/a",
-        "Este es el número de la administración, te enviaremos por este medio los recibos de los pagos que realices.",
-        `Te adjuntamos el link con el reglamento de la casa. ${WHATSAPP_CONFIG.linkReglamento}`,
-        "Si necesitas algo o hay alguna emergencia puedes contactarte con:",
-        `Jesuhá: ${WHATSAPP_CONFIG.telefonoJesuha}`,
-        `Ángélica: ${WHATSAPP_CONFIG.telefonoAngelica}`,
-        `Ángel:${WHATSAPP_CONFIG.telefonoAngel}`,
-        `Administración: solo para información de pagos ${WHATSAPP_CONFIG.telefonoAdministracion}`,
-        "Te hemos adjuntado un mail con la información relevante de la casa ",
-        "Esperamos que tu estadía en nuestra casa sea grata.",
-        "Administración Nuestro Sitio."
-      ].join("\n");
-
-      return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(mensaje)}`;
-    }
-
-    function copyWhatsAppLink() {
-      if (!lastGeneratedWhatsAppUrl) return;
-      navigator.clipboard.writeText(lastGeneratedWhatsAppUrl).then(() => {
-        const btn = document.getElementById("btn-copy-wa");
-        btn.textContent = "¡Link copiado al portapapeles!";
-        setTimeout(() => {
-          btn.textContent = "Copiar link de WhatsApp";
-        }, 2500);
-      });
-    }
-
-    // =========================================================================
     // ENVÍO DE DATOS A GOOGLE APPS SCRIPT
     // =========================================================================
     async function submitForm() {
@@ -1079,6 +1090,7 @@
         nacionalidadOtro: formData.nacionalidadOtro.trim(),
         telefono: formData.telefono.replace(/\D/g, ""),
         correo: formData.correo.trim(),
+        cuotasGarantia: formData.cuotasGarantia.trim(),
         emergenciaNombre: formData.emergenciaNombre.trim(),
         emergenciaTelefono: formData.emergenciaTelefono.replace(/\D/g, ""),
         emergenciaNacionalidad: formData.emergenciaNacionalidad.trim(),
@@ -1102,9 +1114,6 @@
         const result = await response.json();
 
         if (result.status === "success") {
-          lastGeneratedWhatsAppUrl = result.whatsappUrl || buildWhatsAppUrl(payload.telefono);
-          document.getElementById("btn-whatsapp").href = lastGeneratedWhatsAppUrl;
-
           document.getElementById("success-summary").innerHTML = `
             <div class="flex justify-between"><span class="text-slate-500">Casa:</span><span class="font-bold text-slate-900">${payload.casa}</span></div>
             <div class="flex justify-between"><span class="text-slate-500">Habitación:</span><span class="font-bold text-slate-900">${payload.habitacion}</span></div>
@@ -1124,7 +1133,6 @@
 
     function resetForNewRoom() {
       formData = { ...initialFormData };
-      lastGeneratedWhatsAppUrl = "";
       currentStepIdx = 0;
       renderStep();
       showScreen("form");
