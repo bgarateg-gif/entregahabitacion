@@ -2,1654 +2,1121 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Nuestra Casa | Entrega de Habitación</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nuestra Casa — Registro de Pagos</title>
   <style>
-    body {
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      -webkit-tap-highlight-color: transparent;
+    :root {
+      --primary: #b91c1c;
+      --primary-dark: #991b1b;
+      --primary-light: #fef2f2;
+      --success: #15803d;
+      --wa: #25D366;
+      --warning-bg: #fef3c7;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --radius: 14px;
     }
-    input, select, textarea {
-      font-size: 16px !important;
+
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+
+    header {
+      background: linear-gradient(135deg, #b91c1c 0%, #ea580c 100%);
+      color: white;
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.14);
     }
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      20%, 60% { transform: translateX(-6px); }
-      40%, 80% { transform: translateX(6px); }
+    header h1 { margin: 0; font-size: 1.15rem; font-weight: 700; }
+    header p { margin: 3px 0 0; font-size: 0.82rem; opacity: 0.9; }
+
+    .banner-prueba {
+      background: #f59e0b;
+      color: #111827;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 6px 12px;
+      display: none;
     }
-    .animate-shake {
-      animation: shake 0.35s ease-in-out;
+
+    .container { max-width: 540px; margin: 16px auto; padding: 0 14px; }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+      border: 1px solid #e2e8f0;
     }
-    @keyframes fadeSlideIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
+
+    .card-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0 0 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
     }
-    .step-enter {
-      animation: fadeSlideIn 0.25s ease-out forwards;
+
+    label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 5px; color: #334155; }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      background: #fff;
+      color: var(--text);
+      margin-bottom: 12px;
     }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.12);
+    }
+    input[readonly] { background: #f8fafc; color: #475569; }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .pill-info {
+      background: var(--primary-light);
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+    }
+    .pill-info strong { color: var(--primary-dark); }
+    .pill-warning {
+      background: var(--warning-bg);
+      border: 1px solid #fcd34d;
+      color: #78350f;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .toggle-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+    .toggle-line input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin: 0;
+      accent-color: var(--primary);
+    }
+
+    .btn-link {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .resumen-total {
+      background: #0f172a;
+      color: #fff;
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .resumen-total span { font-size: 0.88rem; opacity: 0.85; }
+    .resumen-total strong { font-size: 1.35rem; }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-wa {
+      display: block;
+      width: 100%;
+      text-align: center;
+      padding: 14px;
+      background: var(--wa);
+      color: #052e16;
+      border: none;
+      text-decoration: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 800;
+      margin-top: 12px;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(37, 211, 102, 0.3);
+    }
+
+    .btn-wa-link {
+      display: block;
+      width: 100%;
+      text-align: center;
+      padding: 12px;
+      background: #dcfce7;
+      color: #166534;
+      border: 1.5px solid #86efac;
+      text-decoration: none;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-top: 10px;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 12px;
+      background: #e2e8f0;
+      color: #1e293b;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+
+    .preview-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 12px;
+      background: #f8fafc;
+      text-align: center;
+    }
+    .preview-card img {
+      width: 100%;
+      max-width: 340px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .preview-actions {
+      margin-top: 8px;
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      font-size: 0.85rem;
+    }
+    .preview-actions a { color: var(--primary); font-weight: 600; text-decoration: none; }
+
+    .badge-drive {
+      font-size: 0.82rem;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: #475569;
+      margin-bottom: 12px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .loader { text-align: center; padding: 30px 10px; color: var(--muted); font-weight: 600; line-height: 1.5; }
+    .hidden { display: none !important; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-[100dvh] flex flex-col justify-between selection:bg-emerald-100 selection:text-emerald-900">
+<body>
 
-  <!-- ===================================================================== -->
-  <!-- PANTALLA 1: INICIO CON RECORDATORIO                                   -->
-  <!-- ===================================================================== -->
-  <main id="screen-home" class="flex-1 flex flex-col items-center justify-center px-6 py-10 text-center max-w-md mx-auto w-full">
-    <div class="w-20 h-20 bg-slate-900 text-white rounded-3xl flex items-center justify-center shadow-xl shadow-slate-900/15 mb-5">
-      <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-      </svg>
-    </div>
+<div id="bannerPrueba" class="banner-prueba">MODO PRUEBA ACTIVO — Guardando en planilla y carpeta de prueba</div>
 
-    <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 mb-2">Nuestra Casa</h1>
-    <p class="text-slate-500 text-sm mb-6 max-w-xs">
-      Sistema interno de registro y entrega de habitaciones para nuevos arrendatarios.
-    </p>
+<header>
+  <h1>Nuestro Sitio — Registrar Pago</h1>
+  <p>Recibos PNG instantáneos + respaldo en Drive</p>
+</header>
 
-    <div class="w-full bg-amber-50 border border-amber-200/90 rounded-2xl p-4 mb-8 text-left shadow-sm">
-      <div class="flex items-center gap-2 text-amber-800 font-bold text-xs uppercase tracking-wider mb-2.5">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-        <span>Antes de comenzar</span>
-      </div>
-      <ul class="space-y-2 text-sm text-amber-950 font-medium">
-        <li class="flex items-start gap-2">
-          <span class="text-amber-600 font-bold mt-0.5">•</span>
-          <span>Recuerda tener el documento de identificación a mano.</span>
-        </li>
-        <li class="flex items-start gap-2">
-          <span class="text-amber-600 font-bold mt-0.5">•</span>
-          <span>Recordar los días de pago y el precio de la habitación.</span>
-        </li>
-        <li class="flex items-start gap-2">
-          <span class="text-amber-600 font-bold mt-0.5">•</span>
-          <span>El precio de la garantía y las cuotas pactadas.</span>
-        </li>
-      </ul>
-    </div>
+<div class="container">
+  <div id="estadoCarga" class="card loader">Cargando arrendatarios y periodos...</div>
 
-    <div class="w-full space-y-3">
-      <button
-        onclick="openPinModal('entrega')"
-        class="w-full py-5 px-6 bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white font-bold text-lg rounded-2xl shadow-lg shadow-slate-900/20 transition-all flex items-center justify-center gap-3"
-      >
-        <span>Entregar Habitación</span>
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-        </svg>
-      </button>
-
-      <button
-        onclick="openPinModal('contrato')"
-        class="w-full py-4 px-6 bg-white hover:bg-slate-100 border-2 border-slate-200 active:scale-[0.98] text-slate-800 font-bold text-base rounded-2xl shadow-sm transition-all flex items-center justify-center gap-2.5"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-        </svg>
-        <span>Subir Contrato Firmado</span>
-      </button>
-    </div>
-  </main>
-
-  <!-- ===================================================================== -->
-  <!-- PANTALLA 2: VERIFICACIÓN DE PIN (4 DÍGITOS)                           -->
-  <!-- ===================================================================== -->
-  <section id="screen-pin" class="hidden flex-1 flex flex-col justify-between px-6 py-8 max-w-md mx-auto w-full">
-    <div class="flex items-center justify-between">
-      <button onclick="showScreen('home')" class="p-2 -ml-2 text-slate-500 hover:text-slate-900 flex items-center gap-1 text-sm font-semibold">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-        </svg>
-        Volver
-      </button>
-      <span id="pin-mode-badge" class="text-xs font-bold uppercase tracking-wider text-slate-400">Acceso Trabajadores</span>
-    </div>
-
-    <div class="my-auto text-center">
-      <div class="w-12 h-12 bg-amber-100 text-amber-700 rounded-2xl flex items-center justify-center mx-auto mb-4">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-        </svg>
-      </div>
-      <h2 class="text-xl font-bold text-slate-900 mb-1">Ingresa el PIN de acceso</h2>
-      <p class="text-sm text-slate-500 mb-6">Digita el código de 4 dígitos para continuar</p>
-
-      <div id="pin-dots" class="flex justify-center gap-4 mb-3">
-        <div class="pin-box w-14 h-16 rounded-2xl border-2 border-slate-200 bg-white flex items-center justify-center text-2xl font-extrabold text-slate-900 transition-all"></div>
-        <div class="pin-box w-14 h-16 rounded-2xl border-2 border-slate-200 bg-white flex items-center justify-center text-2xl font-extrabold text-slate-900 transition-all"></div>
-        <div class="pin-box w-14 h-16 rounded-2xl border-2 border-slate-200 bg-white flex items-center justify-center text-2xl font-extrabold text-slate-900 transition-all"></div>
-        <div class="pin-box w-14 h-16 rounded-2xl border-2 border-slate-200 bg-white flex items-center justify-center text-2xl font-extrabold text-slate-900 transition-all"></div>
-      </div>
-
-      <p id="pin-error" class="text-red-600 text-sm font-semibold h-5 mb-4 opacity-0 transition-opacity">
-        PIN incorrecto. Intenta nuevamente.
-      </p>
-
-      <div class="grid grid-cols-3 gap-3 max-w-[280px] mx-auto">
-        <button type="button" onclick="pressPin('1')" class="h-14 rounded-2xl bg-white border border-slate-200 text-xl font-bold text-slate-800 active:bg-slate-100 shadow-sm">1</button>
-        <button type="button" onclick="pressPin('2')" class="h-14 rounded-2xl bg-white border border-slate-200 text-xl font-bold text-slate-800 active:bg-slate-100 shadow-sm">2</button>
-        <button type="button" onclick="pressPin('3')" class="h-14 rounded-2xl bg-white border border-slate-200 text-xl font-bold text-slate-800 active:bg-slate-100 shadow-sm">3</button>
-        <button type="button" onclick="pressPin('4')" class="h-14 rounded-2xl bg-white border border-slate-200 text-xl font-bold text-slate-800 active:bg-slate-100 shadow-sm">4</button>
-        <button type="button" onclick="pressPin('5')" class="h-14 rounded-2xl bg-white border border-slate-200 text-xl font-bold text-slate-800 active:bg-slate-100 shadow-sm">5</button>
-        <button type="button" onclick="pressPin('6')" class="h-14 rounded-2xl bg-white border border-slate-200 text-xl font-bold text-slate-800 active:bg-slate-100 shadow-sm">6</button>
-        <button type="button" onclick="pressPin('7')" class="h-14 rounded-2xl bg-white border border-slate-200 text-xl font-bold text-slate-800 active:bg-slate-100 shadow-sm">7</button>
-        <button type="button" onclick="pressPin('8')" class="h-14 rounded-2xl bg-white border border-slate-200 text-xl font-bold text-slate-800 active:bg-slate-100 shadow-sm">8</button>
-        <button type="button" onclick="pressPin('9')" class="h-14 rounded-2xl bg-white border border-slate-200 text-xl font-bold text-slate-800 active:bg-slate-100 shadow-sm">9</button>
-        <button type="button" onclick="clearPin()" class="h-14 rounded-2xl bg-slate-100 text-xs font-bold uppercase text-slate-600 active:bg-slate-200">Limpiar</button>
-        <button type="button" onclick="pressPin('0')" class="h-14 rounded-2xl bg-white border border-slate-200 text-xl font-bold text-slate-800 active:bg-slate-100 shadow-sm">0</button>
-        <button type="button" onclick="backspacePin()" class="h-14 rounded-2xl bg-slate-100 text-slate-700 active:bg-slate-200 flex items-center justify-center">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.414 6.414a2 2 0 001.414.586H19a2 2 0 002-2V7a2 2 0 00-2-2h-8.172a2 2 0 00-1.414.586L3 12z" />
-          </svg>
-        </button>
-      </div>
-    </div>
-
-    <div class="h-4"></div>
-  </section>
-
-  <!-- ===================================================================== -->
-  <!-- PANTALLA 3: FORMULARIO PASO A PASO (ENTREGA DE HABITACIÓN)            -->
-  <!-- ===================================================================== -->
-  <section id="screen-form" class="hidden flex-1 flex flex-col max-w-md mx-auto w-full">
-    <header class="sticky top-0 z-10 bg-slate-50/95 backdrop-blur-sm px-6 pt-5 pb-3 border-b border-slate-200/70">
-      <div class="flex items-center justify-between mb-2">
-        <span class="text-xs font-extrabold tracking-wide uppercase text-slate-900">Nuestra Casa</span>
-        <span id="step-counter" class="text-xs font-semibold text-slate-500">Paso 1 de 21</span>
-      </div>
-      <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
-        <div id="progress-bar" class="h-full bg-emerald-500 transition-all duration-300 rounded-full" style="width: 5%;"></div>
-      </div>
-    </header>
-
-    <div id="step-container" class="flex-1 flex flex-col justify-center px-6 py-6">
-      <!-- Se renderiza dinámicamente vía JavaScript -->
-    </div>
-
-    <footer class="sticky bottom-0 bg-slate-50/95 backdrop-blur-sm px-6 py-4 border-t border-slate-200/70 flex gap-3">
-      <button
-        id="btn-prev"
-        type="button"
-        onclick="prevStep()"
-        class="w-1/3 py-4 px-4 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-base active:scale-[0.98] transition-all"
-      >
-        Anterior
-      </button>
-      <button
-        id="btn-next"
-        type="button"
-        onclick="nextStep()"
-        class="flex-1 py-4 px-6 rounded-2xl bg-slate-900 text-white font-bold text-base shadow-md shadow-slate-900/15 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
-      >
-        <span id="btn-next-text">Siguiente</span>
-        <svg id="btn-next-icon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-        </svg>
-      </button>
-    </footer>
-  </section>
-
-  <!-- ===================================================================== -->
-  <!-- PANTALLA 3B: SUBIR CONTRATO FIRMADO (PLANILLA MAESTRA + ESCÁNER PDF)  -->
-  <!-- ===================================================================== -->
-  <section id="screen-contract" class="hidden flex-1 flex flex-col max-w-md mx-auto w-full">
-    <header class="sticky top-0 z-10 bg-slate-50/95 backdrop-blur-sm px-6 pt-5 pb-3 border-b border-slate-200/70 flex items-center justify-between">
-      <button onclick="showScreen('home')" class="p-1.5 -ml-1.5 text-slate-500 hover:text-slate-900 flex items-center gap-1 text-sm font-semibold">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-        </svg>
-        Inicio
-      </button>
-      <span class="text-xs font-extrabold tracking-wide uppercase text-slate-900">Contrato Notariado</span>
-    </header>
-
-    <div class="flex-1 px-6 py-5 space-y-5 overflow-y-auto">
-      <!-- Paso 1: Seleccionar Arrendatario Activo -->
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <div class="flex items-center justify-between mb-2">
-          <label class="text-sm font-extrabold text-slate-900">1. Selecciona al arrendatario activo</label>
-          <button type="button" onclick="loadActiveTenants()" class="text-xs font-bold text-emerald-700 hover:underline">
-            Actualizar lista
-          </button>
+  <!-- FORMULARIO PRINCIPAL -->
+  <form id="formPago" class="hidden" onsubmit="enviarPago(event)">
+    <div class="card">
+      <div class="card-title">1. Cobrador y Fecha</div>
+      <div class="row-2">
+        <div>
+          <label for="trabajador">Recibido por</label>
+          <select id="trabajador" required></select>
         </div>
-
-        <label class="flex items-center gap-2 text-xs text-slate-600 mb-3 cursor-pointer select-none">
-          <input id="contract-only-pending" type="checkbox" checked onchange="renderTenantsDropdown()" class="rounded border-slate-300 text-slate-900 focus:ring-0" />
-          <span>Mostrar solo pendientes de contrato</span>
-        </label>
-
-        <div id="tenants-loading" class="py-4 text-center text-xs font-semibold text-slate-500 flex items-center justify-center gap-2">
-          <span class="w-4 h-4 border-2 border-slate-300 border-t-emerald-500 rounded-full animate-spin"></span>
-          <span>Cargando arrendatarios desde Planilla Maestra...</span>
+        <div>
+          <label for="pin">PIN</label>
+          <input type="password" id="pin" inputmode="numeric" maxlength="6" placeholder="****" required />
         </div>
+      </div>
+      <div class="row-2">
+        <div>
+          <label for="fechaPago">Fecha del pago</label>
+          <input type="date" id="fechaPago" required onchange="recalcularAtrasoPorFecha()" />
+        </div>
+        <div>
+          <label for="medioPago">Medio de pago</label>
+          <select id="medioPago" required>
+            <option value="Efectivo">Efectivo</option>
+            <option value="Transferencia">Transferencia</option>
+          </select>
+        </div>
+      </div>
+    </div>
 
-        <div id="tenants-select-wrapper" class="hidden space-y-2">
-          <input
-            id="tenant-search"
-            type="text"
-            placeholder="Buscar por ID (ej. A05) o nombre..."
-            oninput="renderTenantsDropdown()"
-            class="w-full bg-slate-50 border border-slate-200 focus:border-slate-900 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm font-medium"
-          />
-          <div class="relative">
-            <select
-              id="contract-tenant-select"
-              onchange="onSelectTenant(this.value)"
-              class="w-full appearance-none bg-white border-2 border-slate-200 focus:border-slate-900 focus:outline-none rounded-xl px-3.5 py-3 pr-9 text-sm font-bold text-slate-900"
-            >
-              <option value="">Selecciona un arrendatario...</option>
-            </select>
-            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-500">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-              </svg>
-            </div>
-          </div>
-          <p id="tenant-status-note" class="hidden text-xs font-semibold text-amber-700 bg-amber-50 px-3 py-2 rounded-lg"></p>
+    <div class="card">
+      <div class="card-title">2. Arrendatario</div>
+      <label for="filtroCasa">Filtrar por casa (opcional)</label>
+      <select id="filtroCasa" onchange="filtrarArrendatarios()">
+        <option value="">Todas las casas</option>
+      </select>
+
+      <label for="selectArrendatario">Seleccionar arrendatario</label>
+      <select id="selectArrendatario" required onchange="seleccionarArrendatario()">
+        <option value="">-- Elige un arrendatario --</option>
+      </select>
+
+      <div id="infoArrendatario" class="pill-info hidden"></div>
+      <div id="alertaSaldo" class="pill-warning hidden"></div>
+    </div>
+
+    <div id="bloqueMontos" class="card hidden">
+      <div class="card-title">3. Periodo y Arriendo</div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <span style="font-size:0.84rem; font-weight:600; color:#334155;">Periodo calculado automáticamente</span>
+        <button type="button" class="btn-link" onclick="toggleEditarFechas()">Editar fechas</button>
+      </div>
+
+      <div class="row-2">
+        <div>
+          <label for="desde">Desde</label>
+          <input type="date" id="desde" readonly required onchange="recalcularAtrasoPorFecha()" />
+        </div>
+        <div>
+          <label for="hasta">Hasta</label>
+          <input type="date" id="hasta" readonly required />
         </div>
       </div>
 
-      <!-- Paso 2: Escanear Páginas del Contrato -->
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <div class="flex items-center justify-between mb-1">
-          <h3 class="text-sm font-extrabold text-slate-900">2. Escanea las hojas del contrato</h3>
-          <span id="contract-size-badge" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">0 págs</span>
+      <label for="montoArriendo">Monto Arriendo ($)</label>
+      <input type="number" id="montoArriendo" min="0" step="100" required oninput="actualizarResumen()" />
+
+      <label for="observacion">Observación (opcional)</label>
+      <input type="text" id="observacion" placeholder="Ej: Abono, saldo, acuerdo..." />
+    </div>
+
+    <div id="bloqueExtras" class="card hidden">
+      <div class="card-title">4. Multa por Atraso y Garantía</div>
+
+      <label class="toggle-line" for="chkMulta">
+        <div>
+          <div style="font-weight:700; font-size:0.9rem;">Cobrar multa por atraso ($300/día)</div>
+          <div id="textoMultaDetalle" style="font-size:0.78rem; color:#64748b;">Genera recibo aparte con glosa "Multa"</div>
         </div>
-        <p class="text-xs text-slate-500 mb-3">
-          Cada foto se optimiza automáticamente en blanco y negro nítido para generar un PDF ligero.
-        </p>
+        <input type="checkbox" id="chkMulta" onchange="toggleMulta()" />
+      </label>
 
-        <div id="contract-pages-grid" class="grid grid-cols-3 gap-2.5 mb-3">
-          <!-- Miniaturas de páginas escaneadas -->
+      <div id="boxMulta" class="row-2 hidden">
+        <div>
+          <label for="diasAtraso">Días de atraso</label>
+          <input type="number" id="diasAtraso" min="0" value="0" oninput="recalcularMontoMulta()" />
         </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <label class="py-3 px-3 rounded-xl bg-slate-900 text-white font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-all shadow-sm">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-            <span>Tomar foto hoja</span>
-            <input type="file" accept="image/*" capture="environment" onchange="handleContractPhotoAdd(this)" class="hidden" />
-          </label>
-
-          <label class="py-3 px-3 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-all">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-            </svg>
-            <span>Galería / PDF</span>
-            <input type="file" accept="image/*,application/pdf" multiple onchange="handleContractFileUpload(this)" class="hidden" />
-          </label>
+        <div>
+          <label for="montoMulta">Monto Multa ($)</label>
+          <input type="number" id="montoMulta" min="0" step="100" value="0" oninput="actualizarResumen()" />
         </div>
-
-        <p id="direct-pdf-badge" class="hidden mt-3 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 flex items-center justify-between">
-          <span id="direct-pdf-name" class="truncate pr-2"></span>
-          <button type="button" onclick="clearDirectPdf()" class="text-red-600 font-bold shrink-0">Quitar</button>
-        </p>
       </div>
 
-      <!-- Paso 3: Fecha Fin de Contrato (Opcional) -->
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <label for="contract-end-date" class="block text-sm font-extrabold text-slate-900 mb-1">
-          3. Fecha término de contrato (opcional)
-        </label>
-        <p class="text-xs text-slate-500 mb-2.5">Solo si deseas registrar fecha de vencimiento.</p>
-        <input
-          id="contract-end-date"
-          type="date"
-          class="w-full bg-slate-50 border border-slate-200 focus:border-slate-900 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900"
-        />
+      <label class="toggle-line" for="chkGarantia">
+        <div>
+          <div style="font-weight:700; font-size:0.9rem;">Incluir cuota de garantía</div>
+          <div id="textoGarantiaDetalle" style="font-size:0.78rem; color:#64748b;">Genera recibo aparte con glosa "Garantía"</div>
+        </div>
+        <input type="checkbox" id="chkGarantia" onchange="toggleGarantia()" />
+      </label>
+
+      <div id="boxGarantia" class="hidden">
+        <label for="montoGarantia">Monto Cuota Garantía ($)</label>
+        <input type="number" id="montoGarantia" min="0" step="100" value="0" oninput="actualizarResumen()" />
+      </div>
+    </div>
+
+    <div id="bloqueEnviar" class="hidden">
+      <div class="resumen-total">
+        <div>
+          <span>Total recibido</span>
+          <div id="detalleRecibosCount" style="font-size:0.75rem; color:#94a3b8;">Se generará 1 recibo</div>
+        </div>
+        <strong id="totalGeneral">$0</strong>
       </div>
 
-      <p id="contract-error" class="hidden text-red-600 text-xs font-bold bg-red-50 border border-red-200 rounded-xl p-3"></p>
+      <button type="submit" id="btnGuardar" class="btn-primary">Guardar y Generar Recibo(s) PNG</button>
     </div>
+  </form>
 
-    <footer class="sticky bottom-0 bg-slate-50/95 backdrop-blur-sm px-6 py-4 border-t border-slate-200/70">
-      <button
-        type="button"
-        onclick="submitSignedContract()"
-        class="w-full py-4 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base shadow-md active:scale-[0.98] transition-all flex items-center justify-center gap-2"
-      >
-        <span>Guardar PDF en Drive y Planilla</span>
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-        </svg>
-      </button>
-    </footer>
-  </section>
+  <!-- PANTALLA DE ÉXITO CON IMÁGENES PNG Y COMPARTIR -->
+  <div id="pantallaExito" class="card hidden">
+    <div class="card-title" style="color: var(--success);">Pago Registrado con Éxito</div>
+    <div id="estadoDriveBadge" class="badge-drive">Respaldando imágenes PNG en Google Drive...</div>
+    <div id="listaRecibosGenerados"></div>
 
-  <!-- ===================================================================== -->
-  <!-- PANTALLA 4: CARGANDO / PROCESANDO                                     -->
-  <!-- ===================================================================== -->
-  <section id="screen-loading" class="hidden flex-1 flex flex-col items-center justify-center px-6 py-12 text-center max-w-md mx-auto w-full">
-    <div class="w-16 h-16 border-4 border-slate-200 border-t-emerald-500 rounded-full animate-spin mb-6"></div>
-    <h2 id="loading-title" class="text-xl font-bold text-slate-900 mb-2">Registrando entrega...</h2>
-    <p id="loading-subtitle" class="text-sm text-slate-500 max-w-xs">
-      Subiendo foto del documento, guardando en la planilla y enviando correos. No cierres esta ventana.
-    </p>
-  </section>
+    <button type="button" id="btnCompartirImagen" class="btn-wa" onclick="compartirImagenesWhatsApp()">
+      Compartir Imagen(es) en WhatsApp
+    </button>
+    <a id="btnWhatsAppLink" href="#" target="_blank" class="btn-wa-link hidden">
+      Enviar enlace de Drive por WhatsApp
+    </a>
+    <button type="button" class="btn-secondary" onclick="reiniciarFormulario()">Registrar otro pago</button>
+  </div>
+</div>
 
-  <!-- ===================================================================== -->
-  <!-- PANTALLA 5: ÉXITO                                                     -->
-  <!-- ===================================================================== -->
-  <section id="screen-success" class="hidden flex-1 flex flex-col items-center justify-center px-6 py-10 text-center max-w-md mx-auto w-full">
-    <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mb-4 shadow-sm">
-      <svg xmlns="http://www.w3.org/2000/svg" class="w-9 h-9" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-      </svg>
-    </div>
+<script>
+  // PEGA AQUÍ LA URL /exec DE TU PROYECTO INDEPENDIENTE DE APPS SCRIPT
+  const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyXfYDBq4ZFB3OSnQHL4VqUGAuRvc_G86OjsL1PbvlV3Z7cLAGeP-HjqcarLuuyQ9cjtw/exec";
 
-    <h2 id="success-title" class="text-2xl font-extrabold text-slate-900 mb-1.5">¡Entrega Registrada!</h2>
-    <p id="success-subtitle" class="text-sm text-slate-500 mb-5">
-      Los datos, la foto y el link de bienvenida por WhatsApp quedaron guardados en la planilla.
-    </p>
+  // ==========================================================================
+  // CONFIGURACIÓN DE TEXTOS Y COLORES DEL RECIBO (NUESTRO SITIO)
+  // ==========================================================================
+  const DISENO_RECIBO = {
+    empresa: "NUESTRO SITIO",
+    rubro1: "Gestión Inmobiliaria",
+    rubro2: "Banquetería y Act. Recreativas",
+    direccion1: "Los Seminaristas #3113",
+    direccion2: "Puente Alto - Santiago",
+    whatsapp1: "+56 9 5230 8784",
+    whatsapp2: "+56 9 9127 6396",
+    correo: "gestion.nuestracasa@gmail.com",
+    colorMarcaPrincipal: "#c81e1e",
+    colorMarcaAcento: "#ea580c",
+    pieComprobante: "Comprobante de pago emitido por Administración Nuestra Casa"
+  };
 
-    <div id="success-summary" class="w-full bg-white border border-slate-200 rounded-2xl p-4 mb-6 text-left text-sm space-y-1.5 shadow-sm">
-      <!-- Resumen dinámico -->
-    </div>
+  let arrendatariosGlobal = [];
+  let arrendatarioActual = null;
+  let valorMultaDia = 300;
+  let recibosActuales = [];
+  let linkWaCombinadoDrive = "";
 
-    <div class="w-full space-y-2.5">
-      <button
-        id="btn-success-again"
-        type="button"
-        onclick="resetForNewRoom()"
-        class="w-full py-4 px-6 bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white font-bold text-base rounded-2xl shadow-md transition-all"
-      >
-        Registrar otra habitación
-      </button>
-      <button
-        type="button"
-        onclick="showScreen('home')"
-        class="w-full py-3.5 px-6 bg-white border border-slate-200 text-slate-700 font-semibold text-sm rounded-2xl active:scale-[0.98] transition-all"
-      >
-        Volver al inicio
-      </button>
-    </div>
-  </section>
+  window.addEventListener("DOMContentLoaded", () => {
+    const hoy = new Date();
+    const yyyy = hoy.getFullYear();
+    const mm = String(hoy.getMonth() + 1).padStart(2, "0");
+    const dd = String(hoy.getDate()).padStart(2, "0");
+    document.getElementById("fechaPago").value = `${yyyy}-${mm}-${dd}`;
+    cargarDatosIniciales();
+  });
 
-  <!-- ===================================================================== -->
-  <!-- PANTALLA 6: ERROR DE CONEXIÓN                                         -->
-  <!-- ===================================================================== -->
-  <section id="screen-error" class="hidden flex-1 flex flex-col items-center justify-center px-6 py-12 text-center max-w-md mx-auto w-full">
-    <div class="w-20 h-20 bg-red-100 text-red-600 rounded-full flex items-center justify-center mb-6">
-      <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-      </svg>
-    </div>
+  async function cargarDatosIniciales() {
+    const estadoEl = document.getElementById("estadoCarga");
+    if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes("PEGA_AQUI")) {
+      estadoEl.innerHTML = "Falta configurar <strong>GOOGLE_SCRIPT_URL</strong> en index.html con tu enlace terminado en <code>/exec</code>.";
+      return;
+    }
 
-    <h2 class="text-2xl font-extrabold text-slate-900 mb-2">Error de conexión</h2>
-    <p class="text-sm text-slate-500 mb-3">
-      No se pudo completar el registro. Verifica tu conexión a internet e inténtalo de nuevo (tus datos y archivos siguen guardados).
-    </p>
-    <p id="error-detail" class="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl p-3 mb-8 w-full break-words"></p>
+    try {
+      const resp = await fetch(`${GOOGLE_SCRIPT_URL}?action=getArrendatarios`);
+      const data = await resp.json();
+      if (data.status !== "success") throw new Error(data.message || "Error al cargar datos");
 
-    <div class="w-full space-y-3">
-      <button
-        id="btn-error-retry"
-        type="button"
-        onclick="submitForm()"
-        class="w-full py-4 px-6 bg-slate-900 text-white font-bold text-base rounded-2xl shadow-md active:scale-[0.98] transition-all"
-      >
-        Reintentar envío
-      </button>
-      <button
-        id="btn-error-back"
-        type="button"
-        onclick="showScreen('form')"
-        class="w-full py-3.5 px-6 bg-white border border-slate-200 text-slate-700 font-semibold text-sm rounded-2xl active:scale-[0.98] transition-all"
-      >
-        Volver al formulario
-      </button>
-    </div>
-  </section>
+      if (data.modoPrueba) {
+        document.getElementById("bannerPrueba").style.display = "block";
+      }
 
-  <!-- ===================================================================== -->
-  <!-- LÓGICA DE LA APLICACIÓN                                               -->
-  <!-- ===================================================================== -->
-  <script>
-    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxyLvkqvljg5wovkRmJ04s-NuOS2p5QmH0WHB9B4I72B7JXEdHuNHqlt0u_N5NJ5LRwig/exec";
-    const ACCESS_PIN = "2512";
+      valorMultaDia = data.valorMultaDia || 300;
+      arrendatariosGlobal = data.arrendatarios || [];
 
-    const HABITACIONES_POR_CASA = {
-      "Parral": [
-        "P01", "P02", "P03", "P04", "P05", "P06", "P07", "P08", "P09", "P10",
-        "P11", "P12", "P13", "P14", "P15", "P16", "P17", "P18", "P19", "P20",
-        "P21", "P22", "P23", "P24", "P25", "P26", "P27", "P28", "P29"
-      ],
-      "Hodie": [
-        "H01", "H02", "H03"
-      ],
-      "Malebran": [
-        "M0", "M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08", "M09"
-      ],
-      "Los Paltos": [
-        "LP01", "LP02", "LP03", "LP04", "LP05", "LP06", "LP07", "LP08", "LP09", "LP10"
-      ]
+      const selTrab = document.getElementById("trabajador");
+      selTrab.innerHTML = "";
+      (data.trabajadores || []).forEach(t => {
+        const opt = document.createElement("option");
+        opt.value = t;
+        opt.textContent = t;
+        selTrab.appendChild(opt);
+      });
+
+      // Poblar dinámicamente las casas existentes en la planilla
+      const casasUnicas = [...new Set(arrendatariosGlobal.map(a => a.casa).filter(Boolean))].sort();
+      const selCasa = document.getElementById("filtroCasa");
+      selCasa.innerHTML = '<option value="">Todas las casas</option>';
+      casasUnicas.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c;
+        opt.textContent = c;
+        selCasa.appendChild(opt);
+      });
+
+      filtrarArrendatarios();
+      estadoEl.classList.add("hidden");
+      document.getElementById("formPago").classList.remove("hidden");
+    } catch (err) {
+      estadoEl.textContent = "Error al conectar: " + err.message;
+    }
+  }
+
+  function filtrarArrendatarios() {
+    const casa = document.getElementById("filtroCasa").value;
+    const sel = document.getElementById("selectArrendatario");
+    sel.innerHTML = '<option value="">-- Elige un arrendatario --</option>';
+
+    arrendatariosGlobal
+      .filter(a => !casa || a.casa === casa)
+      .sort((a, b) => a.habitacion.localeCompare(b.habitacion))
+      .forEach(a => {
+        const opt = document.createElement("option");
+        opt.value = a.id;
+        opt.textContent = `${a.habitacion} (${a.id}) - ${a.nombre}`;
+        sel.appendChild(opt);
+      });
+  }
+
+  function seleccionarArrendatario() {
+    const id = document.getElementById("selectArrendatario").value;
+    arrendatarioActual = arrendatariosGlobal.find(a => a.id === id) || null;
+
+    const bloques = ["infoArrendatario", "bloqueMontos", "bloqueExtras", "bloqueEnviar"];
+    if (!arrendatarioActual) {
+      bloques.forEach(b => document.getElementById(b).classList.add("hidden"));
+      document.getElementById("alertaSaldo").classList.add("hidden");
+      return;
+    }
+
+    bloques.forEach(b => document.getElementById(b).classList.remove("hidden"));
+
+    const p = arrendatarioActual.periodo;
+    const g = arrendatarioActual.garantia;
+
+    document.getElementById("infoArrendatario").innerHTML = `
+      <strong>Casa ${arrendatarioActual.casa} — Hab. ${arrendatarioActual.habitacion}</strong><br/>
+      Contrato: ${arrendatarioActual.tipoContrato} | Arriendo base: <strong>$${formatearMiles(arrendatarioActual.valorArriendo)}</strong><br/>
+      <span style="font-size:0.8rem; color:#475569;">${p.resumenUltimo}</span>
+    `;
+
+    const alertaEl = document.getElementById("alertaSaldo");
+    if (p.esSaldo) {
+      alertaEl.classList.remove("hidden");
+      alertaEl.textContent = `Periodo con abono previo: falta completar $${formatearMiles(p.saldoPendiente)}.`;
+      document.getElementById("observacion").value = "Saldo arriendo";
+    } else {
+      alertaEl.classList.add("hidden");
+      document.getElementById("observacion").value = "";
+    }
+
+    document.getElementById("desde").value = p.desdeISO;
+    document.getElementById("hasta").value = p.hastaISO;
+    document.getElementById("desde").readOnly = true;
+    document.getElementById("hasta").readOnly = true;
+    document.getElementById("montoArriendo").value = p.saldoPendiente;
+
+    document.getElementById("chkGarantia").checked = false;
+    document.getElementById("boxGarantia").classList.add("hidden");
+    document.getElementById("montoGarantia").value = g.cuotaSugerida || 0;
+    document.getElementById("textoGarantiaDetalle").textContent =
+      g.valorTotal > 0
+        ? `Pagada: $${formatearMiles(g.pagada)} / Total: $${formatearMiles(g.valorTotal)} (Saldo: $${formatearMiles(g.saldo)})`
+        : `Genera recibo aparte con glosa "Garantía"`;
+
+    recalcularAtrasoPorFecha();
+  }
+
+  function recalcularAtrasoPorFecha() {
+    if (!arrendatarioActual) return;
+    const fPagoStr = document.getElementById("fechaPago").value;
+    const desdeStr = document.getElementById("desde").value;
+    if (!fPagoStr || !desdeStr) return;
+
+    const fPago = new Date(fPagoStr + "T12:00:00");
+    const fDesde = new Date(desdeStr + "T12:00:00");
+
+    let dias = 0;
+    if (fPago > fDesde) {
+      dias = Math.round((fPago - fDesde) / (1000 * 60 * 60 * 24));
+    }
+
+    const chkMulta = document.getElementById("chkMulta");
+    const boxMulta = document.getElementById("boxMulta");
+    document.getElementById("diasAtraso").value = dias;
+    document.getElementById("montoMulta").value = dias * valorMultaDia;
+
+    if (dias > 0) {
+      chkMulta.checked = true;
+      boxMulta.classList.remove("hidden");
+      document.getElementById("textoMultaDetalle").textContent =
+        `Detectados ${dias} días de atraso × $${valorMultaDia} = $${formatearMiles(dias * valorMultaDia)}`;
+    } else {
+      chkMulta.checked = false;
+      boxMulta.classList.add("hidden");
+      document.getElementById("textoMultaDetalle").textContent = `Sin atraso detectado para esta fecha`;
+    }
+
+    actualizarResumen();
+  }
+
+  function toggleEditarFechas() {
+    const d = document.getElementById("desde");
+    const h = document.getElementById("hasta");
+    d.readOnly = !d.readOnly;
+    h.readOnly = !h.readOnly;
+  }
+
+  function toggleMulta() {
+    document.getElementById("boxMulta").classList.toggle("hidden", !document.getElementById("chkMulta").checked);
+    actualizarResumen();
+  }
+
+  function recalcularMontoMulta() {
+    const dias = Number(document.getElementById("diasAtraso").value) || 0;
+    document.getElementById("montoMulta").value = dias * valorMultaDia;
+    actualizarResumen();
+  }
+
+  function toggleGarantia() {
+    document.getElementById("boxGarantia").classList.toggle("hidden", !document.getElementById("chkGarantia").checked);
+    actualizarResumen();
+  }
+
+  function actualizarResumen() {
+    const mArr = Number(document.getElementById("montoArriendo").value) || 0;
+    const mMulta = document.getElementById("chkMulta").checked ? (Number(document.getElementById("montoMulta").value) || 0) : 0;
+    const mGar = document.getElementById("chkGarantia").checked ? (Number(document.getElementById("montoGarantia").value) || 0) : 0;
+
+    let count = 0;
+    if (mArr > 0) count++;
+    if (mMulta > 0) count++;
+    if (mGar > 0) count++;
+
+    document.getElementById("totalGeneral").textContent = "$" + formatearMiles(mArr + mMulta + mGar);
+    document.getElementById("detalleRecibosCount").textContent =
+      count === 1 ? "Se generará 1 recibo" : `Se generarán ${count} recibos separados`;
+  }
+
+  async function enviarPago(e) {
+    e.preventDefault();
+    if (!arrendatarioActual) return;
+
+    const btn = document.getElementById("btnGuardar");
+    btn.disabled = true;
+    btn.textContent = "Registrando en planilla...";
+
+    const montoArriendo = Number(document.getElementById("montoArriendo").value) || 0;
+    const multaActiva = document.getElementById("chkMulta").checked;
+    const diasAtraso = multaActiva ? (Number(document.getElementById("diasAtraso").value) || 0) : 0;
+    const montoMulta = multaActiva ? (Number(document.getElementById("montoMulta").value) || 0) : 0;
+    const montoGarantia = document.getElementById("chkGarantia").checked ? (Number(document.getElementById("montoGarantia").value) || 0) : 0;
+
+    let observacion = document.getElementById("observacion").value.trim();
+    const saldoEsperado = arrendatarioActual.periodo.saldoPendiente;
+    if (montoArriendo > 0 && montoArriendo < saldoEsperado && !observacion) {
+      const falta = saldoEsperado - montoArriendo;
+      observacion = `Abono. Queda saldo pendiente de $${formatearMiles(falta)}`;
+    }
+
+    const payload = {
+      action: "registrarPago",
+      trabajador: document.getElementById("trabajador").value,
+      pin: document.getElementById("pin").value,
+      fechaPago: document.getElementById("fechaPago").value,
+      medioPago: document.getElementById("medioPago").value,
+      idArrendatario: arrendatarioActual.id,
+      nombre: arrendatarioActual.nombre,
+      telefono: arrendatarioActual.telefono,
+      casa: arrendatarioActual.casa,
+      habitacion: arrendatarioActual.habitacion,
+      desde: document.getElementById("desde").value,
+      hasta: document.getElementById("hasta").value,
+      montoArriendo: montoArriendo,
+      diasAtraso: diasAtraso,
+      montoMulta: montoMulta,
+      montoGarantia: montoGarantia,
+      observacion: observacion
     };
 
-    let currentPin = "";
-    let pinMode = "entrega"; // "entrega" | "contrato"
-    let currentStepIdx = 0;
-
-    // Estado para subida de contratos
-    let activeTenantsList = [];
-    let scannedContractPages = []; // [{ dataUrl, width, height, bytesApprox }]
-    let directPdfBase64 = "";
-
-    const initialFormData = {
-      trabajador: "",
-      casa: "",
-      habitacion: "",
-      nombreCompleto: "",
-      fechaNacimiento: "",
-      tipoDocumento: "",
-      numeroDocumento: "",
-      fotoDocumento: "",
-      nacionalidad: "",
-      nacionalidadOtro: "",
-      telefono: "569",
-      correo: "",
-      tipoContrato: "",
-      valorArriendo: "",
-      valorGarantia: "",
-      cuotasGarantia: "",
-      diaPago: "",
-      emergenciaNombre: "",
-      emergenciaTelefono: "569",
-      emergenciaNacionalidad: "",
-      emergenciaParentesco: "",
-      comentarios: ""
-    };
-
-    let formData = { ...initialFormData };
-
-    const steps = [
-      {
-        id: 1,
-        key: "trabajador",
-        label: "Trabajador que entrega",
-        subtitle: "Selecciona tu nombre de la lista",
-        type: "select",
-        required: true,
-        options: ["Jesuhá", "Ángel", "Nubia", "Enrique", "Angélica", "Bayron", "Mariángel"]
-      },
-      {
-        id: 2,
-        key: "casa",
-        label: "Casa",
-        subtitle: "Selecciona la propiedad donde se entrega la habitación",
-        type: "buttons",
-        required: true,
-        options: ["Parral", "Malebran", "Hodie", "Los Paltos"]
-      },
-      {
-        id: 3,
-        key: "habitacion",
-        label: "Número de habitación",
-        getSubtitle: () => `Selecciona la habitación correspondiente a Casa ${formData.casa || ""}`,
-        type: "select",
-        required: true,
-        getOptions: () => HABITACIONES_POR_CASA[formData.casa] || []
-      },
-      {
-        id: 4,
-        key: "nombreCompleto",
-        label: "Nombre completo del arrendatario",
-        subtitle: "Nombres y apellidos tal como aparecen en su documento",
-        type: "text",
-        placeholder: "Ej: Juan Pérez González",
-        required: true
-      },
-      {
-        id: 5,
-        key: "fechaNacimiento",
-        label: "Fecha de nacimiento",
-        subtitle: "Selecciona la fecha de nacimiento del arrendatario",
-        type: "date",
-        required: true
-      },
-      {
-        id: 6,
-        key: "tipoDocumento",
-        label: "Tipo de documento de identificación",
-        subtitle: "Selecciona el documento presentado",
-        type: "buttons",
-        required: true,
-        options: ["Cédula", "Pasaporte"]
-      },
-      {
-        id: 7,
-        key: "numeroDocumento",
-        label: "Número de documento de identificación",
-        subtitle: "Ingresa el RUT, Cédula o N° de Pasaporte",
-        type: "text",
-        placeholder: "Ej: 12.345.678-9 o P1234567",
-        required: true
-      },
-      {
-        id: 8,
-        key: "fotoDocumento",
-        label: "Foto del documento de identificación",
-        subtitle: "Toma una foto clara y legible del documento",
-        type: "photo",
-        required: true
-      },
-      {
-        id: 9,
-        key: "nacionalidad",
-        label: "País de nacionalidad",
-        subtitle: "Selecciona el país de origen",
-        type: "select",
-        required: true,
-        options: ["Chile", "Venezuela", "Colombia", "Perú", "Otro"]
-      },
-      {
-        id: 10,
-        key: "nacionalidadOtro",
-        label: "Si es otro, escribir país",
-        subtitle: "Campo opcional: especifica la nacionalidad",
-        type: "text",
-        placeholder: "Ej: Argentina, Bolivia, Ecuador...",
-        required: false,
-        conditional: true
-      },
-      {
-        id: 11,
-        key: "telefono",
-        label: "Número de teléfono",
-        subtitle: "Ingresa el número con código de país, sin el signo +",
-        type: "tel",
-        placeholder: "Ej: 56912345678",
-        required: true
-      },
-      {
-        id: 12,
-        key: "correo",
-        label: "Correo electrónico",
-        subtitle: "Aquí enviaremos la copia de contrato y bienvenida",
-        type: "email",
-        placeholder: "ejemplo@correo.com",
-        required: true
-      },
-      {
-        id: 13,
-        key: "tipoContrato",
-        label: "Tipo de contrato",
-        subtitle: "Selecciona la modalidad de pago acordada",
-        type: "buttons",
-        required: true,
-        options: ["Mensual", "Semanal"]
-      },
-      {
-        id: 14,
-        key: "valorArriendo",
-        label: "Valor de arriendo",
-        subtitle: "Ingresa el monto numérico sin puntos ni símbolos",
-        type: "currency",
-        placeholder: "Ej: 220000",
-        required: true
-      },
-      {
-        id: 15,
-        key: "valorGarantia",
-        label: "Valor garantía",
-        subtitle: "Ingresa el monto numérico de la garantía",
-        type: "currency",
-        placeholder: "Ej: 100000",
-        required: true
-      },
-      {
-        id: 16,
-        key: "cuotasGarantia",
-        label: "Cuotas de pago de la garantía",
-        subtitle: "Indica en cuántas cuotas se pagará la garantía",
-        type: "installments",
-        placeholder: "Ej: 1 o 2",
-        required: true
-      },
-      {
-        id: 17,
-        key: "diaPago",
-        label: "Día de pago",
-        subtitle: "Número de día en que corresponde pagar",
-        type: "number",
-        placeholder: "Ej: 5",
-        required: true
-      },
-      {
-        id: 18,
-        section: "Contacto de Emergencia",
-        key: "emergenciaNombre",
-        label: "Nombre contacto de emergencia",
-        subtitle: "Persona a contactar en caso de urgencia",
-        type: "text",
-        placeholder: "Ej: María González",
-        required: true
-      },
-      {
-        id: 19,
-        section: "Contacto de Emergencia",
-        key: "emergenciaTelefono",
-        label: "Número de teléfono",
-        subtitle: "Teléfono del contacto de emergencia, sin el signo +",
-        type: "tel",
-        placeholder: "Ej: 56987654321",
-        required: true
-      },
-      {
-        id: 20,
-        section: "Contacto de Emergencia",
-        key: "emergenciaNacionalidad",
-        label: "País / Nacionalidad",
-        subtitle: "País de origen del contacto de emergencia",
-        type: "text",
-        placeholder: "Ej: Chile / Venezuela",
-        required: true
-      },
-      {
-        id: 21,
-        section: "Contacto de Emergencia",
-        key: "emergenciaParentesco",
-        label: "Parentesco",
-        subtitle: "Relación con el arrendatario",
-        type: "text",
-        placeholder: "Ej: Madre, Hermano, Pareja, Amigo",
-        required: true
-      },
-      {
-        id: 22,
-        key: "comentarios",
-        label: "Comentarios (opcional)",
-        subtitle: "Agrega observaciones sobre estado de la habitación u otros acuerdos",
-        type: "textarea",
-        placeholder: "Ej: Se entrega juego de 2 llaves, cama equipada...",
-        required: false
-      }
-    ];
-
-    // =========================================================================
-    // NAVEGACIÓN ENTRE PANTALLAS
-    // =========================================================================
-    function showScreen(screenName) {
-      const screens = ["home", "pin", "form", "contract", "loading", "success", "error"];
-      screens.forEach(s => {
-        document.getElementById(`screen-${s}`).classList.add("hidden");
+    try {
+      const resp = await fetch(GOOGLE_SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify(payload)
       });
-      document.getElementById(`screen-${screenName}`).classList.remove("hidden");
-    }
+      const res = await resp.json();
+      if (res.status !== "success") throw new Error(res.message || "Error al guardar el pago");
 
-    // =========================================================================
-    // LÓGICA DE PIN (2512)
-    // =========================================================================
-    function openPinModal(mode = "entrega") {
-      pinMode = mode;
-      currentPin = "";
-      updatePinUI();
-      document.getElementById("pin-error").classList.add("opacity-0");
-      document.getElementById("pin-mode-badge").textContent =
-        mode === "contrato" ? "Subir Contrato" : "Entrega Habitación";
-      showScreen("pin");
-    }
-
-    function pressPin(digit) {
-      if (currentPin.length >= 4) return;
-      currentPin += digit;
-      document.getElementById("pin-error").classList.add("opacity-0");
-      updatePinUI();
-
-      if (currentPin.length === 4) {
-        setTimeout(verifyPin, 150);
+      recibosActuales = [];
+      for (const r of res.recibos) {
+        const imgGenerada = await generarImagenReciboPNG(r);
+        recibosActuales.push({
+          ...r,
+          dataUrl: imgGenerada.dataUrl,
+          blob: imgGenerada.blob,
+          fileName: `${r.numero}_${r.habitacion}_${r.nombre}_${r.glosa}.png`
+        });
       }
-    }
 
-    function backspacePin() {
-      currentPin = currentPin.slice(0, -1);
-      updatePinUI();
+      mostrarPantallaExito(recibosActuales);
+      subirRespaldosADrive(recibosActuales);
+    } catch (err) {
+      alert("No se pudo registrar el pago: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Guardar y Generar Recibo(s) PNG";
     }
+  }
 
-    function clearPin() {
-      currentPin = "";
-      document.getElementById("pin-error").classList.add("opacity-0");
-      updatePinUI();
-    }
+  // ==========================================================================
+  // GENERADOR GRÁFICO DE RECIBO PNG EN CANVAS (ESTILO NUESTRO SITIO)
+  // ==========================================================================
+  function generarImagenReciboPNG(r) {
+    return new Promise((resolve) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 800;
+      canvas.height = 1040;
+      const ctx = canvas.getContext("2d");
 
-    function updatePinUI() {
-      const boxes = document.querySelectorAll(".pin-box");
-      boxes.forEach((box, idx) => {
-        if (idx < currentPin.length) {
-          box.textContent = "•";
-          box.classList.add("border-slate-900", "bg-slate-900", "text-white");
-          box.classList.remove("border-slate-200", "bg-white", "text-slate-900");
+      // 1. Fondo blanco y marco exterior limpio
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 3;
+      roundRect(ctx, 18, 18, 764, 1004, 18, false, true);
+
+      // Barra superior degradada con los colores del logo
+      const gradTop = ctx.createLinearGradient(18, 0, 782, 0);
+      gradTop.addColorStop(0, DISENO_RECIBO.colorMarcaPrincipal);
+      gradTop.addColorStop(1, DISENO_RECIBO.colorMarcaAcento);
+      ctx.fillStyle = gradTop;
+      ctx.fillRect(18, 18, 764, 12);
+
+      // 2. Cabecera izquierda: Logo Corazón + Casa y datos de Nuestro Sitio
+      dibujarLogoNuestroSitio(ctx, 42, 52, 118);
+
+      const xInfo = 176;
+      ctx.fillStyle = "#111827";
+      ctx.font = "bold 26px sans-serif";
+      ctx.fillText(DISENO_RECIBO.empresa, xInfo, 78);
+
+      ctx.fillStyle = DISENO_RECIBO.colorMarcaPrincipal;
+      ctx.font = "bold 17px sans-serif";
+      ctx.fillText(DISENO_RECIBO.rubro1, xInfo, 106);
+
+      ctx.fillStyle = "#475569";
+      ctx.font = "400 16px sans-serif";
+      ctx.fillText(DISENO_RECIBO.rubro2, xInfo, 130);
+
+      ctx.fillStyle = "#64748b";
+      ctx.font = "400 15px sans-serif";
+      ctx.fillText(DISENO_RECIBO.direccion1, xInfo, 158);
+      ctx.fillText(DISENO_RECIBO.direccion2, xInfo, 180);
+
+      // 3. Cabecera derecha: Tarjeta con RECIBO N° y Fecha
+      ctx.fillStyle = "#fef2f2";
+      ctx.strokeStyle = "#fecaca";
+      ctx.lineWidth = 1.5;
+      roundRect(ctx, 548, 48, 210, 150, 14, true, true);
+
+      const cxBadge = 653;
+      ctx.textAlign = "center";
+
+      ctx.fillStyle = "#991b1b";
+      ctx.font = "bold 14px sans-serif";
+      ctx.fillText("RECIBO N°", cxBadge, 76);
+
+      ctx.fillStyle = "#111827";
+      ctx.font = "bold 34px sans-serif";
+      ctx.fillText(String(r.numero), cxBadge, 113);
+
+      ctx.strokeStyle = "#fecaca";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(572, 128);
+      ctx.lineTo(734, 128);
+      ctx.stroke();
+
+      ctx.fillStyle = "#64748b";
+      ctx.font = "bold 13px sans-serif";
+      ctx.fillText("FECHA", cxBadge, 151);
+
+      ctx.fillStyle = "#1e293b";
+      ctx.font = "bold 20px sans-serif";
+      ctx.fillText(r.fechaPago, cxBadge, 179);
+      ctx.textAlign = "left";
+
+      // 4. Barra de contacto centrada (WhatsApp + Correo)
+      ctx.fillStyle = "#f8fafc";
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1.5;
+      roundRect(ctx, 42, 220, 716, 84, 12, true, true);
+
+      dibujarIconoWhatsApp(ctx, 148, 246, 11);
+      ctx.fillStyle = "#1e293b";
+      ctx.font = "bold 17px sans-serif";
+      ctx.fillText(DISENO_RECIBO.whatsapp1, 168, 252);
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.fillText("•", 394, 252);
+
+      dibujarIconoWhatsApp(ctx, 430, 246, 11);
+      ctx.fillStyle = "#1e293b";
+      ctx.fillText(DISENO_RECIBO.whatsapp2, 450, 252);
+
+      dibujarIconoCorreo(ctx, 214, 274, 22, 16);
+      ctx.fillStyle = "#334155";
+      ctx.font = "600 17px sans-serif";
+      ctx.fillText(DISENO_RECIBO.correo, 246, 288);
+
+      // 5. Bloque de detalle del pago
+      const concepto = r.glosa === "Multa" ? "Multa por atraso" : r.glosa;
+      const filas = [
+        { etiqueta: "Nombre:", valor: r.nombre, tipo: "texto" },
+        { etiqueta: "Habitación:", valor: `${r.habitacion}  (${r.casa})`, tipo: "texto" },
+        { etiqueta: "Monto:", valor: `$${formatearMiles(r.monto)}`, tipo: "monto" },
+        { etiqueta: "Medio de pago:", valor: r.medioPago, tipo: "texto" },
+        { etiqueta: "Glosa:", valor: concepto, tipo: "glosa" }
+      ];
+
+      if (r.periodo && r.periodo !== "No aplica") {
+        filas.push({ etiqueta: "Periodo:", valor: r.periodo, tipo: "texto" });
+      }
+
+      const altoFila = filas.length >= 6 ? 68 : 76;
+      let yActual = 328;
+
+      filas.forEach((f, idx) => {
+        ctx.fillStyle = idx % 2 === 0 ? "#f8fafc" : "#ffffff";
+        roundRect(ctx, 42, yActual, 716, altoFila - 6, 10, true, false);
+
+        ctx.strokeStyle = "#f1f5f9";
+        ctx.lineWidth = 1;
+        roundRect(ctx, 42, yActual, 716, altoFila - 6, 10, false, true);
+
+        const yTexto = yActual + Math.round((altoFila - 6) / 2) + 7;
+
+        ctx.fillStyle = "#1e293b";
+        ctx.font = "bold 20px sans-serif";
+        ctx.fillText(f.etiqueta, 64, yTexto);
+
+        const xValor = 240;
+        if (f.tipo === "monto") {
+          ctx.fillStyle = "#15803d";
+          ctx.font = "bold 27px sans-serif";
+          ctx.fillText(f.valor, xValor, yTexto + 2);
+        } else if (f.tipo === "glosa") {
+          const esMulta = r.glosa === "Multa";
+          const esGarantia = r.glosa === "Garantía";
+          ctx.fillStyle = esMulta ? "#b91c1c" : (esGarantia ? "#b45309" : "#1e3a8a");
+          ctx.font = "bold 21px sans-serif";
+          ctx.fillText(f.valor, xValor, yTexto);
         } else {
-          box.textContent = "";
-          box.classList.remove("border-slate-900", "bg-slate-900", "text-white");
-          box.classList.add("border-slate-200", "bg-white", "text-slate-900");
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "400 20px sans-serif";
+          dibujarTextoEnvuelto(ctx, String(f.valor), xValor, yTexto, 495, 25, 1);
         }
+
+        yActual += altoFila;
       });
-    }
 
-    function verifyPin() {
-      if (currentPin === ACCESS_PIN) {
-        if (pinMode === "contrato") {
-          openContractScreen();
-        } else {
-          currentStepIdx = 0;
-          renderStep();
-          showScreen("form");
-        }
+      // 6. Caja de Observaciones con salto de línea automático
+      const altoObs = 118;
+      ctx.fillStyle = "#f8fafc";
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1.5;
+      roundRect(ctx, 42, yActual + 4, 716, altoObs, 12, true, true);
+
+      ctx.fillStyle = "#1e293b";
+      ctx.font = "bold 20px sans-serif";
+      ctx.fillText("Observaciones:", 64, yActual + 38);
+
+      ctx.fillStyle = "#334155";
+      ctx.font = "400 19px sans-serif";
+      const textoObs = (r.observacion && r.observacion.trim() !== "") ? r.observacion : "Sin observaciones.";
+      dibujarTextoEnvuelto(ctx, textoObs, 64, yActual + 68, 672, 26, 2);
+
+      // 7. Pie del comprobante
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(42, 962);
+      ctx.lineTo(758, 962);
+      ctx.stroke();
+
+      ctx.fillStyle = "#64748b";
+      ctx.font = "400 16px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(DISENO_RECIBO.pieComprobante, 400, 992);
+      ctx.textAlign = "left";
+
+      const dataUrl = canvas.toDataURL("image/png");
+      canvas.toBlob((blob) => {
+        resolve({ dataUrl, blob });
+      }, "image/png");
+    });
+  }
+
+  function dibujarLogoNuestroSitio(ctx, x, y, size) {
+    ctx.save();
+    ctx.translate(x, y);
+    const s = size / 100;
+    ctx.scale(s, s);
+
+    const gradSombra = ctx.createRadialGradient(50, 95, 2, 50, 95, 34);
+    gradSombra.addColorStop(0, "rgba(15, 23, 42, 0.22)");
+    gradSombra.addColorStop(1, "rgba(15, 23, 42, 0)");
+    ctx.fillStyle = gradSombra;
+    ctx.beginPath();
+    ctx.ellipse(50, 95, 34, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const gradHeart = ctx.createLinearGradient(10, 10, 90, 85);
+    gradHeart.addColorStop(0, "#dc2626");
+    gradHeart.addColorStop(0.5, "#ea580c");
+    gradHeart.addColorStop(1, "#b91c1c");
+
+    ctx.strokeStyle = gradHeart;
+    ctx.lineWidth = 9;
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(50, 84);
+    ctx.bezierCurveTo(14, 62, 6, 36, 22, 20);
+    ctx.bezierCurveTo(33, 9, 47, 15, 50, 26);
+    ctx.bezierCurveTo(53, 15, 67, 9, 78, 20);
+    ctx.bezierCurveTo(94, 36, 86, 62, 50, 84);
+    ctx.closePath();
+    ctx.stroke();
+
+    ctx.fillStyle = "#0f172a";
+    ctx.beginPath();
+    ctx.moveTo(50, 25);
+    ctx.lineTo(25, 46);
+    ctx.lineTo(31, 46);
+    ctx.lineTo(50, 31);
+    ctx.lineTo(69, 46);
+    ctx.lineTo(75, 46);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillRect(62, 29, 5, 10);
+    ctx.fillRect(33, 44, 34, 24);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(43, 49, 5.5, 5.5);
+    ctx.fillRect(51.5, 49, 5.5, 5.5);
+    ctx.fillRect(43, 57.5, 5.5, 5.5);
+    ctx.fillRect(51.5, 57.5, 5.5, 5.5);
+
+    ctx.restore();
+  }
+
+  function dibujarIconoWhatsApp(ctx, cx, cy, r) {
+    ctx.save();
+    ctx.fillStyle = "#22c55e";
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(cx - r + 2, cy + r - 3);
+    ctx.lineTo(cx - r - 2, cy + r + 2);
+    ctx.lineTo(cx - 2, cy + r - 1);
+    ctx.fill();
+
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.arc(cx + 1, cy - 1, r * 0.52, 0.65 * Math.PI, 1.35 * Math.PI);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function dibujarIconoCorreo(ctx, x, y, w, h) {
+    ctx.save();
+    ctx.fillStyle = "#ffffff";
+    ctx.strokeStyle = "#dc2626";
+    ctx.lineWidth = 2;
+    roundRect(ctx, x, y, w, h, 3, true, true);
+
+    ctx.beginPath();
+    ctx.moveTo(x + 1, y + 2);
+    ctx.lineTo(x + w / 2, y + h * 0.62);
+    ctx.lineTo(x + w - 1, y + 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function roundRect(ctx, x, y, width, height, radius, fill, stroke) {
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.lineTo(x + width - radius, y);
+    ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+    ctx.lineTo(x + width, y + height - radius);
+    ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+    ctx.lineTo(x + radius, y + height);
+    ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+    ctx.lineTo(x, y + radius);
+    ctx.quadraticCurveTo(x, y, x + radius, y);
+    ctx.closePath();
+    if (fill) ctx.fill();
+    if (stroke) ctx.stroke();
+  }
+
+  function dibujarTextoEnvuelto(ctx, texto, x, y, maxWidth, lineHeight, maxLineas = 2) {
+    const palabras = texto.split(" ");
+    let linea = "";
+    let lineaActual = 0;
+    for (let n = 0; n < palabras.length; n++) {
+      const prueba = linea + palabras[n] + " ";
+      if (ctx.measureText(prueba).width > maxWidth && n > 0) {
+        ctx.fillText(linea.trim(), x, y + lineaActual * lineHeight);
+        linea = palabras[n] + " ";
+        lineaActual++;
+        if (lineaActual >= maxLineas) break;
       } else {
-        const dotsContainer = document.getElementById("pin-dots");
-        const errorMsg = document.getElementById("pin-error");
-        dotsContainer.classList.add("animate-shake");
-        errorMsg.classList.remove("opacity-0");
-        setTimeout(() => {
-          dotsContainer.classList.remove("animate-shake");
-          currentPin = "";
-          updatePinUI();
-        }, 450);
+        linea = prueba;
+      }
+    }
+    if (lineaActual < maxLineas) {
+      ctx.fillText(linea.trim(), x, y + lineaActual * lineHeight);
+    }
+  }
+
+  // ==========================================================================
+  // PANTALLA DE ÉXITO, COMPARTIR EN WHATSAPP Y RESPALDO EN DRIVE
+  // ==========================================================================
+  function mostrarPantallaExito(recibos) {
+    document.getElementById("formPago").classList.add("hidden");
+    const exito = document.getElementById("pantallaExito");
+    exito.classList.remove("hidden");
+
+    const badge = document.getElementById("estadoDriveBadge");
+    badge.textContent = "Respaldando imágenes PNG en Google Drive...";
+    badge.style.background = "#fef3c7";
+    badge.style.color = "#78350f";
+
+    document.getElementById("btnWhatsAppLink").classList.add("hidden");
+
+    const cont = document.getElementById("listaRecibosGenerados");
+    cont.innerHTML = "";
+    recibos.forEach(r => {
+      const div = document.createElement("div");
+      div.className = "preview-card";
+      div.innerHTML = `
+        <img src="${r.dataUrl}" alt="Recibo ${r.numero}" />
+        <div class="preview-actions">
+          <a href="${r.dataUrl}" download="${r.fileName}">Descargar PNG (${r.glosa})</a>
+        </div>
+      `;
+      cont.appendChild(div);
+    });
+  }
+
+  async function subirRespaldosADrive(recibos) {
+    const badge = document.getElementById("estadoDriveBadge");
+    try {
+      const payloadDrive = {
+        action: "subirPngRecibos",
+        recibos: recibos.map(r => ({
+          fila: r.fila,
+          numero: r.numero,
+          idArrendatario: r.idArrendatario,
+          nombre: r.nombre,
+          telefono: r.telefono,
+          casa: r.casa,
+          habitacion: r.habitacion,
+          glosa: r.glosa,
+          monto: r.monto,
+          periodo: r.periodo,
+          base64: r.dataUrl
+        }))
+      };
+
+      const resp = await fetch(GOOGLE_SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify(payloadDrive)
+      });
+      const res = await resp.json();
+      if (res.status !== "success") throw new Error(res.message);
+
+      badge.textContent = "Respaldado en Google Drive y planilla actualizada";
+      badge.style.background = "#dcfce7";
+      badge.style.color = "#166534";
+
+      if (res.whatsappCombinado) {
+        linkWaCombinadoDrive = res.whatsappCombinado;
+        const btnLink = document.getElementById("btnWhatsAppLink");
+        btnLink.href = res.whatsappCombinado;
+        btnLink.classList.remove("hidden");
+      }
+    } catch (err) {
+      badge.textContent = "Guardado en planilla, pero falló respaldo en Drive: " + err.message;
+      badge.style.background = "#fee2e2";
+      badge.style.color = "#991b1b";
+    }
+  }
+
+  async function compartirImagenesWhatsApp() {
+    if (!recibosActuales.length) return;
+
+    const files = recibosActuales.map(r => new File([r.blob], r.fileName, { type: "image/png" }));
+    const nombre = recibosActuales[0].nombre;
+    const texto = `Hola ${nombre}, te envío ${files.length > 1 ? "tus comprobantes" : "tu comprobante"} de pago.`;
+
+    if (navigator.canShare && navigator.canShare({ files })) {
+      try {
+        await navigator.share({
+          files: files,
+          title: "Recibo Nuestro Sitio",
+          text: texto
+        });
+        return;
+      } catch (err) {
+        if (err.name === "AbortError") return;
       }
     }
 
-    document.addEventListener("keydown", (e) => {
-      if (!document.getElementById("screen-pin").classList.contains("hidden")) {
-        if (/^[0-9]$/.test(e.key)) pressPin(e.key);
-        if (e.key === "Backspace") backspacePin();
-      }
+    recibosActuales.forEach(r => {
+      const a = document.createElement("a");
+      a.href = r.dataUrl;
+      a.download = r.fileName;
+      a.click();
     });
 
-    // =========================================================================
-    // FLUJO: SUBIR CONTRATO FIRMADO (ESCÁNER MULTIPÁGINA LIGERO)
-    // =========================================================================
-    function openContractScreen() {
-      scannedContractPages = [];
-      directPdfBase64 = "";
-      document.getElementById("direct-pdf-badge").classList.add("hidden");
-      document.getElementById("contract-end-date").value = "";
-      document.getElementById("tenant-search").value = "";
-      document.getElementById("tenant-status-note").classList.add("hidden");
-      hideContractError();
-      renderContractPages();
-      showScreen("contract");
-      loadActiveTenants();
+    if (linkWaCombinadoDrive) {
+      window.open(linkWaCombinadoDrive, "_blank");
+    } else {
+      alert("Imágenes descargadas. Ábrelas en WhatsApp Web para enviarlas.");
     }
-
-    async function loadActiveTenants() {
-      const loadingEl = document.getElementById("tenants-loading");
-      const wrapperEl = document.getElementById("tenants-select-wrapper");
-      loadingEl.classList.remove("hidden");
-      wrapperEl.classList.add("hidden");
-      hideContractError();
-
-      try {
-        const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=getArrendatarios`);
-        const json = await res.json();
-
-        if (json.status !== "success") {
-          throw new Error(json.message || "No se pudo leer la lista de arrendatarios.");
-        }
-
-        activeTenantsList = json.arrendatarios || [];
-        loadingEl.classList.add("hidden");
-        wrapperEl.classList.remove("hidden");
-        renderTenantsDropdown();
-      } catch (err) {
-        loadingEl.classList.add("hidden");
-        showContractError("Error al cargar arrendatarios: " + err.message);
-      }
-    }
-
-    function renderTenantsDropdown() {
-      const selectEl = document.getElementById("contract-tenant-select");
-      const onlyPending = document.getElementById("contract-only-pending").checked;
-      const query = (document.getElementById("tenant-search").value || "").trim().toLowerCase();
-      const prevVal = selectEl.value;
-
-      const filtered = activeTenantsList.filter(t => {
-        if (onlyPending && t.tieneContrato) return false;
-        if (!query) return true;
-        const text = `${t.id} ${t.nombre} ${t.casa} ${t.habitacion}`.toLowerCase();
-        return text.includes(query);
-      });
-
-      const optionsHtml = filtered.map(t => {
-        const ubicacion = [t.casa, t.habitacion].filter(Boolean).join(" ");
-        const suffix = t.tieneContrato ? " (Ya tiene PDF)" : "";
-        const label = `${t.id} - ${t.nombre}${ubicacion ? ` (${ubicacion})` : ""}${suffix}`;
-        return `<option value="${t.id}" ${prevVal === t.id ? "selected" : ""}>${label}</option>`;
-      }).join("");
-
-      selectEl.innerHTML = `<option value="">Selecciona un arrendatario (${filtered.length})...</option>${optionsHtml}`;
-      onSelectTenant(selectEl.value);
-    }
-
-    function onSelectTenant(id) {
-      const noteEl = document.getElementById("tenant-status-note");
-      const tenant = activeTenantsList.find(t => t.id === id);
-      if (tenant && tenant.tieneContrato) {
-        noteEl.textContent = "Este arrendatario ya tiene un contrato guardado. Si subes uno nuevo, se actualizará su enlace.";
-        noteEl.classList.remove("hidden");
-      } else {
-        noteEl.classList.add("hidden");
-      }
-      hideContractError();
-    }
-
-    // Procesa cada página fotografiada en escala de grises nítida y ligera
-    function compressDocumentPage(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => {
-            const MAX_WIDTH = 1240;
-            let width = img.width;
-            let height = img.height;
-            if (width > MAX_WIDTH) {
-              height = Math.round((height * MAX_WIDTH) / width);
-              width = MAX_WIDTH;
-            }
-
-            const canvas = document.createElement("canvas");
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, width, height);
-
-            // Escala de grises + ligero contraste para texto de notaría
-            const imgData = ctx.getImageData(0, 0, width, height);
-            const d = imgData.data;
-            for (let i = 0; i < d.length; i += 4) {
-              const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-              const contrasted = Math.min(255, Math.max(0, (gray - 128) * 1.18 + 134));
-              d[i] = contrasted;
-              d[i + 1] = contrasted;
-              d[i + 2] = contrasted;
-            }
-            ctx.putImageData(imgData, 0, 0);
-
-            const dataUrl = canvas.toDataURL("image/jpeg", 0.65);
-            const bytesApprox = Math.round((dataUrl.length * 3) / 4);
-            resolve({ dataUrl, width, height, bytesApprox });
-          };
-          img.onerror = reject;
-          img.src = ev.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function handleContractPhotoAdd(input) {
-      const file = input.files && input.files[0];
-      if (!file) return;
-      clearDirectPdf();
-      hideContractError();
-
-      try {
-        const pageObj = await compressDocumentPage(file);
-        scannedContractPages.push(pageObj);
-        renderContractPages();
-      } catch (err) {
-        showContractError("No se pudo procesar la foto. Intenta nuevamente.");
-      } finally {
-        input.value = "";
-      }
-    }
-
-    async function handleContractFileUpload(input) {
-      const files = Array.from(input.files || []);
-      if (!files.length) return;
-      hideContractError();
-
-      const pdfFile = files.find(f => f.type === "application/pdf");
-      if (pdfFile) {
-        scannedContractPages = [];
-        renderContractPages();
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          directPdfBase64 = ev.target.result;
-          document.getElementById("direct-pdf-name").textContent = `PDF: ${pdfFile.name}`;
-          document.getElementById("direct-pdf-badge").classList.remove("hidden");
-          updateContractSizeBadge();
-        };
-        reader.readAsDataURL(pdfFile);
-        input.value = "";
-        return;
-      }
-
-      clearDirectPdf();
-      try {
-        for (const f of files) {
-          if (f.type.startsWith("image/")) {
-            const pageObj = await compressDocumentPage(f);
-            scannedContractPages.push(pageObj);
-          }
-        }
-        renderContractPages();
-      } catch (err) {
-        showContractError("Error al procesar una de las imágenes.");
-      } finally {
-        input.value = "";
-      }
-    }
-
-    function clearDirectPdf() {
-      directPdfBase64 = "";
-      document.getElementById("direct-pdf-badge").classList.add("hidden");
-      updateContractSizeBadge();
-    }
-
-    function removeContractPage(idx) {
-      scannedContractPages.splice(idx, 1);
-      renderContractPages();
-    }
-
-    function updateContractSizeBadge() {
-      const badge = document.getElementById("contract-size-badge");
-      if (directPdfBase64) {
-        const kb = Math.round((directPdfBase64.length * 3) / 4 / 1024);
-        badge.textContent = `PDF listo (~${kb} KB)`;
-        return;
-      }
-      const totalBytes = scannedContractPages.reduce((acc, p) => acc + p.bytesApprox, 0);
-      const kb = Math.round(totalBytes / 1024);
-      badge.textContent = `${scannedContractPages.length} pág${scannedContractPages.length === 1 ? "" : "s"} (~${kb} KB)`;
-    }
-
-    function renderContractPages() {
-      const grid = document.getElementById("contract-pages-grid");
-      updateContractSizeBadge();
-
-      if (!scannedContractPages.length) {
-        grid.innerHTML = "";
-        return;
-      }
-
-      grid.innerHTML = scannedContractPages.map((p, idx) => `
-        <div class="relative rounded-xl overflow-hidden border border-slate-300 bg-slate-100 aspect-[3/4] shadow-sm">
-          <img src="${p.dataUrl}" alt="Página ${idx + 1}" class="w-full h-full object-cover" />
-          <span class="absolute bottom-1 left-1 bg-slate-900/85 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">
-            Pág ${idx + 1}
-          </span>
-          <button
-            type="button"
-            onclick="removeContractPage(${idx})"
-            class="absolute top-1 right-1 w-6 h-6 rounded-full bg-red-600 text-white text-xs font-extrabold flex items-center justify-center shadow"
-          >
-            ×
-          </button>
-        </div>
-      `).join("");
-    }
-
-    function buildMultipaginaPdfBase64() {
-      if (directPdfBase64) return directPdfBase64;
-
-      const { jsPDF } = window.jspdf;
-      const first = scannedContractPages[0];
-      const firstLandscape = first.width > first.height;
-
-      const doc = new jsPDF({
-        orientation: firstLandscape ? "landscape" : "portrait",
-        unit: "mm",
-        format: "a4",
-        compress: true
-      });
-
-      scannedContractPages.forEach((page, idx) => {
-        const isLandscape = page.width > page.height;
-        if (idx > 0) {
-          doc.addPage("a4", isLandscape ? "landscape" : "portrait");
-        }
-        const pageW = doc.internal.pageSize.getWidth();
-        const pageH = doc.internal.pageSize.getHeight();
-        const ratio = Math.min(pageW / page.width, pageH / page.height);
-        const renderW = page.width * ratio;
-        const renderH = page.height * ratio;
-        const offsetX = (pageW - renderW) / 2;
-        const offsetY = (pageH - renderH) / 2;
-
-        doc.addImage(page.dataUrl, "JPEG", offsetX, offsetY, renderW, renderH, undefined, "FAST");
-      });
-
-      return doc.output("datauristring");
-    }
-
-    function showContractError(msg) {
-      const el = document.getElementById("contract-error");
-      el.textContent = msg;
-      el.classList.remove("hidden");
-    }
-
-    function hideContractError() {
-      document.getElementById("contract-error").classList.add("hidden");
-    }
-
-    async function submitSignedContract() {
-      const selectedId = document.getElementById("contract-tenant-select").value;
-      if (!selectedId) {
-        showContractError("Selecciona un arrendatario de la lista.");
-        return;
-      }
-
-      if (!directPdfBase64 && scannedContractPages.length === 0) {
-        showContractError("Escanea al menos una página del contrato o adjunta un PDF.");
-        return;
-      }
-
-      const tenant = activeTenantsList.find(t => t.id === selectedId);
-      const fechaFinContrato = document.getElementById("contract-end-date").value || "";
-
-      document.getElementById("loading-title").textContent = "Generando y subiendo PDF...";
-      document.getElementById("loading-subtitle").textContent =
-        "Comprimiendo contrato notariado, guardando en Drive y actualizando la Planilla Maestra.";
-      showScreen("loading");
-
-      try {
-        const pdfBase64 = buildMultipaginaPdfBase64();
-
-        const response = await fetch(GOOGLE_SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            accion: "subirContrato",
-            idArrendatario: tenant.id,
-            nombre: tenant.nombre,
-            casa: tenant.casa,
-            habitacion: tenant.habitacion,
-            fechaFinContrato: fechaFinContrato,
-            pdfBase64: pdfBase64
-          })
-        });
-
-        if (!response.ok) throw new Error(`Error HTTP ${response.status}`);
-        const result = await response.json();
-
-        if (result.status !== "success") {
-          throw new Error(result.message || "Error al guardar el contrato.");
-        }
-
-        document.getElementById("success-title").textContent = "¡Contrato Guardado!";
-        document.getElementById("success-subtitle").textContent =
-          "El PDF ligero quedó almacenado en Drive junto a las cédulas y vinculado en la Planilla Maestra.";
-        document.getElementById("success-summary").innerHTML = `
-          <div class="flex justify-between"><span class="text-slate-500">ID:</span><span class="font-bold text-slate-900">${tenant.id}</span></div>
-          <div class="flex justify-between"><span class="text-slate-500">Arrendatario:</span><span class="font-bold text-slate-900">${tenant.nombre}</span></div>
-          <div class="flex justify-between"><span class="text-slate-500">Casa / Hab:</span><span class="font-bold text-slate-900">${tenant.casa || "-"} ${tenant.habitacion || ""}</span></div>
-          <div class="flex justify-between"><span class="text-slate-500">Páginas PDF:</span><span class="font-bold text-slate-900">${directPdfBase64 ? "Archivo PDF" : scannedContractPages.length}</span></div>
-        `;
-
-        const btnAgain = document.getElementById("btn-success-again");
-        btnAgain.textContent = "Subir otro contrato";
-        btnAgain.onclick = openContractScreen;
-
-        showScreen("success");
-      } catch (err) {
-        document.getElementById("error-detail").textContent = err.message;
-        document.getElementById("btn-error-retry").onclick = submitSignedContract;
-        document.getElementById("btn-error-back").onclick = () => showScreen("contract");
-        showScreen("error");
-      }
-    }
-
-    // =========================================================================
-    // CÁLCULO INFORMATIVO DE CUOTAS DE GARANTÍA
-    // =========================================================================
-    function getInstallmentInfoHtml(cuotasVal) {
-      const garantia = Number(formData.valorGarantia) || 0;
-      const cuotas = Number(cuotasVal) || 0;
-
-      if (cuotas >= 1) {
-        const porCuota = Math.round(garantia / cuotas);
-        return `
-          <div class="flex items-center justify-between text-xs text-emerald-800 mb-1">
-            <span>Garantía total:</span>
-            <span class="font-bold">$ ${garantia.toLocaleString("es-CL")}</span>
-          </div>
-          <div class="flex items-center justify-between text-sm text-emerald-950 font-extrabold pt-1 border-t border-emerald-200/70">
-            <span>Valor referencial por cuota:</span>
-            <span>$ ${porCuota.toLocaleString("es-CL")}</span>
-          </div>
-        `;
-      }
-
-      return `
-        <p class="text-xs text-slate-500">
-          Garantía ingresada: <strong class="text-slate-700">$ ${garantia.toLocaleString("es-CL")}</strong>. Digita el número de cuotas para ver el valor de cada una.
-        </p>
-      `;
-    }
-
-    function handleInstallmentsInput(val) {
-      const clean = val.replace(/\D/g, "");
-      formData.cuotasGarantia = clean;
-      const inputEl = document.getElementById("field-input");
-      if (inputEl) inputEl.value = clean;
-      const previewEl = document.getElementById("installment-preview");
-      if (previewEl) {
-        previewEl.innerHTML = getInstallmentInfoHtml(clean);
-      }
-      hideFieldError();
-    }
-
-    // =========================================================================
-    // RENDERIZADO DEL FORMULARIO PASO A PASO
-    // =========================================================================
-    function renderStep() {
-      const step = steps[currentStepIdx];
-      const container = document.getElementById("step-container");
-      const currentValue = formData[step.key] || "";
-      const subtitleText = step.getSubtitle ? step.getSubtitle() : step.subtitle;
-
-      const isOtherCountry = formData.nacionalidad === "Otro";
-      const totalVisibleSteps = isOtherCountry ? 22 : 21;
-      let visibleStepNumber = currentStepIdx + 1;
-      if (!isOtherCountry && currentStepIdx > 9) {
-        visibleStepNumber = currentStepIdx;
-      }
-
-      document.getElementById("step-counter").textContent = `Paso ${visibleStepNumber} de ${totalVisibleSteps}`;
-      const progressPct = Math.round((visibleStepNumber / totalVisibleSteps) * 100);
-      document.getElementById("progress-bar").style.width = `${progressPct}%`;
-
-      const btnPrev = document.getElementById("btn-prev");
-      btnPrev.style.visibility = currentStepIdx === 0 ? "hidden" : "visible";
-
-      const btnNext = document.getElementById("btn-next");
-      const btnNextText = document.getElementById("btn-next-text");
-      const btnNextIcon = document.getElementById("btn-next-icon");
-
-      if (currentStepIdx === steps.length - 1) {
-        btnNextText.textContent = "Registrar Entrega";
-        btnNext.classList.remove("bg-slate-900");
-        btnNext.classList.add("bg-emerald-600", "hover:bg-emerald-700");
-        btnNextIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />`;
-      } else {
-        btnNextText.textContent = "Siguiente";
-        btnNext.classList.add("bg-slate-900");
-        btnNext.classList.remove("bg-emerald-600", "hover:bg-emerald-700");
-        btnNextIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />`;
-      }
-
-      const sectionBadge = step.section
-        ? `<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold uppercase tracking-wider mb-3 w-fit">
-             <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-               <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-             </svg>
-             ${step.section}
-           </div>`
-        : "";
-
-      let inputHtml = "";
-
-      if (step.type === "select") {
-        const selectOptions = step.getOptions ? step.getOptions() : (step.options || []);
-        const optionsHtml = selectOptions
-          .map(opt => `<option value="${opt}" ${currentValue === opt ? "selected" : ""}>${opt}</option>`)
-          .join("");
-        inputHtml = `
-          <div class="relative">
-            <select
-              id="field-input"
-              onchange="updateValue(this.value)"
-              class="w-full appearance-none bg-white border-2 border-slate-200 focus:border-slate-900 focus:outline-none rounded-2xl px-4 py-4 pr-10 text-lg font-semibold text-slate-900 transition-colors shadow-sm"
-            >
-              <option value="" disabled ${!currentValue ? "selected" : ""}>Selecciona una opción...</option>
-              ${optionsHtml}
-            </select>
-            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-500">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-              </svg>
-            </div>
-          </div>
-        `;
-      } else if (step.type === "buttons") {
-        const buttonsHtml = step.options.map(opt => {
-          const isSelected = currentValue === opt;
-          const activeClasses = isSelected
-            ? "border-slate-900 bg-slate-900 text-white shadow-md"
-            : "border-slate-200 bg-white text-slate-800 hover:border-slate-300";
-          const checkIcon = isSelected
-            ? `<span class="w-6 h-6 rounded-full bg-emerald-400 text-slate-900 flex items-center justify-center">
-                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-               </span>`
-            : `<span class="w-6 h-6 rounded-full border-2 border-slate-200"></span>`;
-
-          return `
-            <button
-              type="button"
-              onclick="selectButtonOption('${opt}')"
-              class="w-full p-4 rounded-2xl border-2 font-bold text-lg flex items-center justify-between transition-all active:scale-[0.98] ${activeClasses}"
-            >
-              <span>${opt}</span>
-              ${checkIcon}
-            </button>
-          `;
-        }).join("");
-
-        inputHtml = `<div class="space-y-3">${buttonsHtml}</div>`;
-      } else if (step.type === "photo") {
-        if (currentValue) {
-          inputHtml = `
-            <div class="space-y-3">
-              <div class="relative rounded-2xl overflow-hidden border-2 border-emerald-500 bg-slate-900 shadow-md">
-                <img src="${currentValue}" alt="Foto del documento" class="w-full max-h-64 object-contain mx-auto" />
-                <div class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 flex items-center justify-center gap-1.5">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                  </svg>
-                  <span>Foto capturada correctamente</span>
-                </div>
-              </div>
-              <label class="w-full py-3.5 px-4 rounded-2xl border-2 border-slate-300 bg-white text-slate-700 font-bold text-sm flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition-all">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                </svg>
-                <span>Volver a tomar foto</span>
-                <input type="file" accept="image/*" capture="environment" onchange="handlePhotoCapture(this)" class="hidden" />
-              </label>
-            </div>
-          `;
-        } else {
-          inputHtml = `
-            <label class="w-full py-10 px-6 rounded-2xl border-2 border-dashed border-slate-300 hover:border-slate-900 bg-white flex flex-col items-center justify-center text-center cursor-pointer active:scale-[0.98] transition-all shadow-sm">
-              <div class="w-16 h-16 rounded-full bg-slate-900 text-emerald-400 flex items-center justify-center mb-3 shadow-md">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
-              </div>
-              <span class="text-base font-bold text-slate-900 mb-1">Tocar para abrir cámara</span>
-              <span class="text-xs text-slate-500">Enfoca bien el documento por el frente</span>
-              <input type="file" accept="image/*" capture="environment" onchange="handlePhotoCapture(this)" class="hidden" />
-            </label>
-          `;
-        }
-      } else if (step.type === "textarea") {
-        inputHtml = `
-          <textarea
-            id="field-input"
-            rows="4"
-            placeholder="${step.placeholder || ""}"
-            oninput="updateValue(this.value)"
-            class="w-full bg-white border-2 border-slate-200 focus:border-slate-900 focus:outline-none rounded-2xl px-4 py-3.5 text-base font-medium text-slate-900 transition-colors shadow-sm resize-none"
-          >${currentValue}</textarea>
-        `;
-      } else if (step.type === "currency") {
-        const formattedPreview = currentValue
-          ? `$ ${Number(currentValue).toLocaleString("es-CL")}`
-          : "$ 0";
-        inputHtml = `
-          <div>
-            <div class="relative">
-              <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 font-bold text-lg">$</span>
-              <input
-                id="field-input"
-                type="text"
-                inputmode="numeric"
-                pattern="[0-9]*"
-                value="${currentValue}"
-                placeholder="${step.placeholder}"
-                oninput="handleCurrencyInput(this.value)"
-                onkeydown="handleEnterKey(event)"
-                class="w-full bg-white border-2 border-slate-200 focus:border-slate-900 focus:outline-none rounded-2xl pl-9 pr-4 py-4 text-lg font-semibold text-slate-900 transition-colors shadow-sm"
-              />
-            </div>
-            <p id="currency-preview" class="text-xs font-semibold text-emerald-700 mt-2 pl-1">
-              Monto ingresado: ${formattedPreview}
-            </p>
-          </div>
-        `;
-      } else if (step.type === "installments") {
-        inputHtml = `
-          <div>
-            <input
-              id="field-input"
-              type="text"
-              inputmode="numeric"
-              pattern="[0-9]*"
-              value="${currentValue}"
-              placeholder="${step.placeholder}"
-              oninput="handleInstallmentsInput(this.value)"
-              onkeydown="handleEnterKey(event)"
-              class="w-full bg-white border-2 border-slate-200 focus:border-slate-900 focus:outline-none rounded-2xl px-4 py-4 text-lg font-semibold text-slate-900 transition-colors shadow-sm"
-            />
-            <div id="installment-preview" class="mt-3 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200/80">
-              ${getInstallmentInfoHtml(currentValue)}
-            </div>
-          </div>
-        `;
-      } else if (step.type === "tel") {
-        inputHtml = `
-          <input
-            id="field-input"
-            type="tel"
-            inputmode="numeric"
-            pattern="[0-9]*"
-            value="${currentValue}"
-            placeholder="${step.placeholder}"
-            oninput="handlePhoneInput(this)"
-            onkeydown="handleEnterKey(event)"
-            class="w-full bg-white border-2 border-slate-200 focus:border-slate-900 focus:outline-none rounded-2xl px-4 py-4 text-lg font-semibold text-slate-900 transition-colors shadow-sm"
-          />
-        `;
-      } else {
-        const inputMode = step.type === "number" ? 'inputmode="numeric" pattern="[0-9]*"' : "";
-        const htmlType = step.type === "number" ? "text" : step.type;
-        inputHtml = `
-          <input
-            id="field-input"
-            type="${htmlType}"
-            ${inputMode}
-            value="${currentValue}"
-            placeholder="${step.placeholder || ""}"
-            oninput="updateValue(this.value)"
-            onkeydown="handleEnterKey(event)"
-            class="w-full bg-white border-2 border-slate-200 focus:border-slate-900 focus:outline-none rounded-2xl px-4 py-4 text-lg font-semibold text-slate-900 transition-colors shadow-sm"
-          />
-        `;
-      }
-
-      container.innerHTML = `
-        <div class="step-enter">
-          ${sectionBadge}
-          <h2 class="text-2xl font-extrabold text-slate-900 leading-tight mb-1.5">${step.label}</h2>
-          <p class="text-sm text-slate-500 mb-6">${subtitleText}</p>
-          ${inputHtml}
-          <p id="field-error" class="hidden text-red-600 text-sm font-semibold mt-3 flex items-center gap-1.5">
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-            </svg>
-            <span id="field-error-text">Este campo es obligatorio.</span>
-          </p>
-        </div>
-      `;
-
-      const inputEl = document.getElementById("field-input");
-      if (inputEl && ["text", "email", "tel", "currency", "installments", "number", "textarea"].includes(step.type)) {
-        setTimeout(() => {
-          inputEl.focus();
-          if (step.type === "tel") {
-            const len = inputEl.value.length;
-            inputEl.setSelectionRange(len, len);
-          }
-        }, 50);
-      }
-    }
-
-    // =========================================================================
-    // CAPTURA Y COMPRESIÓN DE FOTO DEL DOCUMENTO
-    // =========================================================================
-    function handlePhotoCapture(input) {
-      const file = input.files && input.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = function(event) {
-        const img = new Image();
-        img.onload = function() {
-          const canvas = document.createElement("canvas");
-          const MAX_WIDTH = 1280;
-          let width = img.width;
-          let height = img.height;
-
-          if (width > MAX_WIDTH) {
-            height = Math.round((height * MAX_WIDTH) / width);
-            width = MAX_WIDTH;
-          }
-
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, width, height);
-
-          formData.fotoDocumento = canvas.toDataURL("image/jpeg", 0.75);
-          renderStep();
-        };
-        img.src = event.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    // =========================================================================
-    // MANEJO DE VALORES Y VALIDACIONES
-    // =========================================================================
-    function updateValue(val) {
-      const step = steps[currentStepIdx];
-      if (step.type === "number") {
-        val = val.replace(/\D/g, "");
-        const inputEl = document.getElementById("field-input");
-        if (inputEl) inputEl.value = val;
-      }
-      formData[step.key] = val;
-      hideFieldError();
-    }
-
-    function handleCurrencyInput(val) {
-      const clean = val.replace(/\D/g, "");
-      const step = steps[currentStepIdx];
-      formData[step.key] = clean;
-      const inputEl = document.getElementById("field-input");
-      if (inputEl) inputEl.value = clean;
-      const previewEl = document.getElementById("currency-preview");
-      if (previewEl) {
-        previewEl.textContent = clean
-          ? `Monto ingresado: $ ${Number(clean).toLocaleString("es-CL")}`
-          : "Monto ingresado: $ 0";
-      }
-      hideFieldError();
-    }
-
-    function handlePhoneInput(el) {
-      const cleanDigits = el.value.replace(/\D/g, "");
-      el.value = cleanDigits;
-      const step = steps[currentStepIdx];
-      formData[step.key] = cleanDigits;
-      hideFieldError();
-    }
-
-    function selectButtonOption(option) {
-      const step = steps[currentStepIdx];
-      formData[step.key] = option;
-
-      if (step.key === "casa") {
-        const habitacionesValidas = HABITACIONES_POR_CASA[option] || [];
-        if (!habitacionesValidas.includes(formData.habitacion)) {
-          formData.habitacion = "";
-        }
-      }
-
-      renderStep();
-    }
-
-    function handleEnterKey(e) {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        nextStep();
-      }
-    }
-
-    function showFieldError(msg) {
-      const errorEl = document.getElementById("field-error");
-      const errorText = document.getElementById("field-error-text");
-      if (errorEl && errorText) {
-        errorText.textContent = msg;
-        errorEl.classList.remove("hidden");
-        errorEl.classList.add("animate-shake");
-        setTimeout(() => errorEl.classList.remove("animate-shake"), 350);
-      }
-    }
-
-    function hideFieldError() {
-      const errorEl = document.getElementById("field-error");
-      if (errorEl) errorEl.classList.add("hidden");
-    }
-
-    function validateCurrentStep() {
-      const step = steps[currentStepIdx];
-      const val = (formData[step.key] || "").trim();
-
-      if (!step.required) return true;
-
-      if (step.type === "photo" && !val) {
-        showFieldError("Debes tomar una foto del documento para continuar.");
-        return false;
-      }
-
-      if (!val) {
-        showFieldError("Por favor completa este campo para continuar.");
-        return false;
-      }
-
-      if (step.type === "installments") {
-        const cuotas = Number(val);
-        if (cuotas < 1) {
-          showFieldError("Ingresa un número de cuotas válido (mínimo 1).");
-          return false;
-        }
-      }
-
-      if (step.type === "tel") {
-        const digits = val.replace(/\D/g, "");
-        if (digits.length < 8) {
-          showFieldError("Ingresa un número de teléfono válido sin el signo + (mínimo 8 dígitos).");
-          return false;
-        }
-      }
-
-      if (step.type === "email") {
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(val)) {
-          showFieldError("Ingresa un correo electrónico con formato válido.");
-          return false;
-        }
-      }
-
-      if (step.key === "diaPago") {
-        const day = Number(val);
-        if (day < 1 || day > 31) {
-          showFieldError("Ingresa un día válido entre 1 y 31.");
-          return false;
-        }
-      }
-
-      return true;
-    }
-
-    function nextStep() {
-      if (!validateCurrentStep()) return;
-
-      if (currentStepIdx === 8) {
-        if (formData.nacionalidad === "Otro") {
-          currentStepIdx = 9;
-        } else {
-          formData.nacionalidadOtro = "";
-          currentStepIdx = 10;
-        }
-        renderStep();
-        return;
-      }
-
-      if (currentStepIdx < steps.length - 1) {
-        currentStepIdx++;
-        renderStep();
-      } else {
-        submitForm();
-      }
-    }
-
-    function prevStep() {
-      if (currentStepIdx === 0) return;
-
-      if (currentStepIdx === 10 && formData.nacionalidad !== "Otro") {
-        currentStepIdx = 8;
-      } else {
-        currentStepIdx--;
-      }
-      renderStep();
-    }
-
-    // =========================================================================
-    // ENVÍO DE DATOS A GOOGLE APPS SCRIPT (ENTREGA DE HABITACIÓN)
-    // =========================================================================
-    async function submitForm() {
-      document.getElementById("loading-title").textContent = "Registrando entrega...";
-      document.getElementById("loading-subtitle").textContent =
-        "Subiendo foto del documento, guardando en la planilla y enviando correos. No cierres esta ventana.";
-      showScreen("loading");
-
-      const payload = {
-        ...formData,
-        trabajador: formData.trabajador.trim(),
-        casa: formData.casa.trim(),
-        habitacion: formData.habitacion.trim(),
-        nombreCompleto: formData.nombreCompleto.trim(),
-        numeroDocumento: formData.numeroDocumento.trim(),
-        nacionalidadOtro: formData.nacionalidadOtro.trim(),
-        telefono: formData.telefono.replace(/\D/g, ""),
-        correo: formData.correo.trim(),
-        cuotasGarantia: formData.cuotasGarantia.trim(),
-        emergenciaNombre: formData.emergenciaNombre.trim(),
-        emergenciaTelefono: formData.emergenciaTelefono.replace(/\D/g, ""),
-        emergenciaNacionalidad: formData.emergenciaNacionalidad.trim(),
-        emergenciaParentesco: formData.emergenciaParentesco.trim(),
-        comentarios: formData.comentarios.trim()
-      };
-
-      try {
-        const response = await fetch(GOOGLE_SCRIPT_URL, {
-          method: "POST",
-          headers: {
-            "Content-Type": "text/plain;charset=utf-8"
-          },
-          body: JSON.stringify(payload)
-        });
-
-        if (!response.ok) {
-          throw new Error(`Error HTTP ${response.status}`);
-        }
-
-        const result = await response.json();
-
-        if (result.status === "success") {
-          document.getElementById("success-title").textContent = "¡Entrega Registrada!";
-          document.getElementById("success-subtitle").textContent =
-            "Los datos, la foto y el link de bienvenida por WhatsApp quedaron guardados en la planilla.";
-          document.getElementById("success-summary").innerHTML = `
-            <div class="flex justify-between"><span class="text-slate-500">Casa:</span><span class="font-bold text-slate-900">${payload.casa}</span></div>
-            <div class="flex justify-between"><span class="text-slate-500">Habitación:</span><span class="font-bold text-slate-900">${payload.habitacion}</span></div>
-            <div class="flex justify-between"><span class="text-slate-500">Arrendatario:</span><span class="font-bold text-slate-900">${payload.nombreCompleto}</span></div>
-            <div class="flex justify-between"><span class="text-slate-500">Teléfono:</span><span class="font-bold text-slate-900">${payload.telefono}</span></div>
-            <div class="flex justify-between"><span class="text-slate-500">Entregó:</span><span class="font-bold text-slate-900">${payload.trabajador}</span></div>
-          `;
-          const btnAgain = document.getElementById("btn-success-again");
-          btnAgain.textContent = "Registrar otra habitación";
-          btnAgain.onclick = resetForNewRoom;
-          showScreen("success");
-        } else {
-          throw new Error(result.message || "Error desconocido en el servidor.");
-        }
-      } catch (err) {
-        document.getElementById("error-detail").textContent = err.message;
-        document.getElementById("btn-error-retry").onclick = submitForm;
-        document.getElementById("btn-error-back").onclick = () => showScreen("form");
-        showScreen("error");
-      }
-    }
-
-    function resetForNewRoom() {
-      formData = { ...initialFormData };
-      currentStepIdx = 0;
-      renderStep();
-      showScreen("form");
-    }
-  </script>
+  }
+
+  function reiniciarFormulario() {
+    document.getElementById("pantallaExito").classList.add("hidden");
+    document.getElementById("estadoCarga").classList.remove("hidden");
+    document.getElementById("selectArrendatario").value = "";
+    seleccionarArrendatario();
+    cargarDatosIniciales();
+  }
+
+  function formatearMiles(num) {
+    return Math.round(Number(num) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  }
+</script>
 </body>
 </html>
