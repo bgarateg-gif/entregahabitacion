@@ -392,7 +392,7 @@
         <div>
           <h2 class="text-base font-extrabold text-emerald-950">¡Pago registrado y notificado!</h2>
           <p class="text-xs text-emerald-800 mt-0.5 leading-relaxed">
-            Los comprobantes PNG quedaron guardados en la Planilla Maestra y se envió una notificación con las imágenes al correo de administración para su envío.
+            Los comprobantes PNG quedaron guardados en la Planilla Maestra y se envió una notificación con el enlace directo de WhatsApp y Drive al correo de administración.
           </p>
         </div>
       </div>
@@ -503,15 +503,29 @@
 
     const TRABAJADORES_LISTA = ["Jesuhá", "Ángel", "Nubia", "Enrique", "Angélica", "Bayron", "Mariángel"];
     const CASAS_LISTA = ["Parral", "Malebran", "Hodie", "Los Paltos"];
-    const MEDIOS_PAGO_LISTA = [
-      "Efectivo",
-      "Coopeuch",
-      "Banco Estado - Cuenta rut",
-      "Banco Estado - Cuenta Vista",
-      "Coopeuch - Malebrán",
-      "Los Paltos - Falabella",
-      "Los Paltos - Efectivo"
-    ];
+
+    const MEDIOS_PAGO_POR_CASA = {
+      "Parral": [
+        "Efectivo",
+        "Coopeuch",
+        "Banco Estado - Cuenta rut",
+        "Banco Estado - Cuenta Vista"
+      ],
+      "Hodie": [
+        "Efectivo",
+        "Coopeuch",
+        "Banco Estado - Cuenta rut",
+        "Banco Estado - Cuenta Vista"
+      ],
+      "Malebran": [
+        "Efectivo",
+        "Coopeuch - Malebrán"
+      ],
+      "Los Paltos": [
+        "Los Paltos - Falabella",
+        "Los Paltos - Efectivo"
+      ]
+    };
 
     const HABITACIONES_POR_CASA = {
       "Parral": [
@@ -1226,6 +1240,75 @@
       return paymentTenantsList.find(t => t.id === payState.idArrendatario) || null;
     }
 
+    function renderPayTenantsButtons() {
+      const listEl = document.getElementById("pay-tenants-buttons-list");
+      const countEl = document.getElementById("pay-tenants-count");
+      const cardEl = document.getElementById("pay-tenant-selected-card");
+      if (!listEl) return;
+
+      const query = (payState.tenantSearch || "").trim().toLowerCase();
+      const filtrados = paymentTenantsList
+        .filter(t => {
+          if (payState.casa && t.casa !== payState.casa) return false;
+          if (!query) return true;
+          return `${t.id} ${t.nombre} ${t.habitacion}`.toLowerCase().includes(query);
+        })
+        .sort((a, b) => {
+          const cmpHab = String(a.habitacion || "").localeCompare(String(b.habitacion || ""), "es", { numeric: true, sensitivity: "base" });
+          if (cmpHab !== 0) return cmpHab;
+          return String(a.nombre || "").localeCompare(String(b.nombre || ""), "es", { sensitivity: "base" });
+        });
+
+      if (countEl) {
+        countEl.textContent = `Casa ${payState.casa} (${filtrados.length} activo${filtrados.length === 1 ? "" : "s"})`;
+      }
+
+      if (filtrados.length === 0) {
+        listEl.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-4 text-center text-xs text-slate-500">No se encontraron arrendatarios en ${payState.casa}.</div>`;
+      } else {
+        listEl.innerHTML = filtrados.map(t => {
+          const active = payState.idArrendatario === t.id;
+          const cls = active
+            ? "border-slate-900 bg-slate-900 text-white shadow-md"
+            : "border-slate-200 bg-white text-slate-800 hover:border-slate-300";
+          const badgeCls = active
+            ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/30"
+            : "bg-slate-100 text-slate-800 border border-slate-200";
+          return `
+            <button type="button" onclick="onSelectPayTenantStep('${t.id}')" class="w-full p-4 rounded-2xl border-2 font-bold text-base flex items-center justify-between gap-3 transition-all active:scale-[0.98] ${cls}">
+              <div class="flex items-center gap-2.5 text-left min-w-0">
+                <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold shrink-0 ${badgeCls}">${t.habitacion || "S/H"}</span>
+                <span class="truncate">${t.nombre}</span>
+              </div>
+              ${active ? `<span class="text-emerald-400 text-sm font-extrabold shrink-0">✓</span>` : ""}
+            </button>
+          `;
+        }).join("");
+      }
+
+      if (cardEl) {
+        const tenant = getSelectedPayTenant();
+        cardEl.innerHTML = tenant ? `
+          <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 text-xs space-y-1.5 mt-3">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-slate-900 text-sm">${tenant.habitacion} • ${tenant.nombre}</span>
+              <span class="px-2 py-0.5 rounded-md bg-slate-900 text-white font-bold">${tenant.tipoContrato || "Mensual"}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 pt-1 text-slate-700">
+              <div>Arriendo: <strong class="text-slate-900">$${formatearMiles(tenant.valorArriendo)}</strong></div>
+              <div>Día pago: <strong class="text-slate-900">Día ${tenant.diaPago || "—"}</strong></div>
+              <div class="col-span-2">Garantía: <strong class="text-slate-900">$${formatearMiles(tenant.garantiaPagada)} / $${formatearMiles(tenant.valorGarantia)}</strong></div>
+            </div>
+          </div>
+        ` : "";
+      }
+    }
+
+    function onPayTenantSearchInput(val) {
+      payState.tenantSearch = val;
+      renderPayTenantsButtons();
+    }
+
     function renderPayStep() {
       const step = PAY_STEPS[payStepIdx];
       const totalSteps = PAY_STEPS.length;
@@ -1314,7 +1397,7 @@
         }).join("") + `</div>`;
       }
 
-      // PASO 4: ARRENDATARIO
+      // PASO 4: ARRENDATARIO (BOTONES ORDENADOS ALFABÉTICAMENTE POR HABITACIÓN)
       else if (step.key === "arrendatario") {
         if (paymentDataLoading && !paymentDataLoaded) {
           bodyHtml = `
@@ -1333,64 +1416,24 @@
             </div>
           `;
         } else {
-          const query = (payState.tenantSearch || "").trim().toLowerCase();
-          const filtrados = paymentTenantsList.filter(t => {
-            if (payState.casa && t.casa !== payState.casa) return false;
-            if (!query) return true;
-            return `${t.id} ${t.nombre} ${t.habitacion}`.toLowerCase().includes(query);
-          });
-
-          const optionsHtml = filtrados.map(t => {
-            const sel = payState.idArrendatario === t.id ? "selected" : "";
-            return `<option value="${t.id}" ${sel}>${t.habitacion} — ${t.nombre} (${t.id})</option>`;
-          }).join("");
-
-          const tenant = getSelectedPayTenant();
-          const cardHtml = tenant ? `
-            <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 text-xs space-y-1.5 mt-3">
-              <div class="flex items-center justify-between">
-                <span class="font-extrabold text-slate-900 text-sm">${tenant.habitacion} • ${tenant.nombre}</span>
-                <span class="px-2 py-0.5 rounded-md bg-slate-900 text-white font-bold">${tenant.tipoContrato || "Mensual"}</span>
-              </div>
-              <div class="grid grid-cols-2 gap-1.5 pt-1 text-slate-700">
-                <div>Arriendo: <strong class="text-slate-900">$${formatearMiles(tenant.valorArriendo)}</strong></div>
-                <div>Día pago: <strong class="text-slate-900">Día ${tenant.diaPago || "—"}</strong></div>
-                <div class="col-span-2">Garantía: <strong class="text-slate-900">$${formatearMiles(tenant.garantiaPagada)} / $${formatearMiles(tenant.valorGarantia)}</strong></div>
-              </div>
-            </div>
-          ` : "";
-
           bodyHtml = `
             <div class="space-y-3">
               <div class="flex items-center justify-between text-xs">
-                <span class="font-bold text-slate-500">Casa ${payState.casa} (${filtrados.length} activos)</span>
+                <span id="pay-tenants-count" class="font-bold text-slate-500">Casa ${payState.casa}</span>
                 <button type="button" onclick="loadPaymentData(true)" class="font-bold text-emerald-700 hover:underline">Actualizar lista</button>
               </div>
 
               <input
+                id="pay-tenant-search-input"
                 type="text"
                 value="${payState.tenantSearch}"
-                placeholder="Buscar habitación (ej. P08) o nombre..."
-                oninput="payState.tenantSearch = this.value; renderPayStep();"
+                placeholder="Filtrar por habitación (ej. P08) o nombre..."
+                oninput="onPayTenantSearchInput(this.value)"
                 class="w-full bg-white border-2 border-slate-200 focus:border-slate-900 focus:outline-none rounded-2xl px-4 py-3 text-base font-medium"
               />
 
-              <div class="relative">
-                <select
-                  onchange="onSelectPayTenantStep(this.value)"
-                  class="w-full appearance-none bg-white border-2 border-slate-200 focus:border-slate-900 focus:outline-none rounded-2xl px-4 py-4 pr-10 text-base font-bold text-slate-900 shadow-sm"
-                >
-                  <option value="">Selecciona arrendatario...</option>
-                  ${optionsHtml}
-                </select>
-                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-500">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                  </svg>
-                </div>
-              </div>
-
-              ${cardHtml}
+              <div id="pay-tenants-buttons-list" class="space-y-2.5"></div>
+              <div id="pay-tenant-selected-card"></div>
             </div>
           `;
         }
@@ -1575,9 +1618,10 @@
         `;
       }
 
-      // PASO 8: MEDIO DE PAGO
+      // PASO 8: MEDIO DE PAGO SEGÚN LA CASA ELEGIDA
       else if (step.key === "medioPago") {
-        bodyHtml = `<div class="space-y-2.5">` + MEDIOS_PAGO_LISTA.map(medio => {
+        const mediosDisponibles = MEDIOS_PAGO_POR_CASA[payState.casa] || [];
+        bodyHtml = `<div class="space-y-2.5">` + mediosDisponibles.map(medio => {
           const active = payState.medioPago === medio;
           const cls = active
             ? "border-slate-900 bg-slate-900 text-white shadow-md"
@@ -1659,6 +1703,10 @@
           <p id="pay-field-error" class="hidden text-red-600 text-sm font-semibold mt-3"></p>
         </div>
       `;
+
+      if (step.key === "arrendatario" && paymentDataLoaded) {
+        renderPayTenantsButtons();
+      }
     }
 
     function showPayFieldError(msg) {
@@ -1684,6 +1732,10 @@
         payState.casa = casa;
         payState.idArrendatario = "";
         payState.tenantSearch = "";
+        const mediosPermitidos = MEDIOS_PAGO_POR_CASA[casa] || [];
+        if (!mediosPermitidos.includes(payState.medioPago)) {
+          payState.medioPago = "";
+        }
       }
       renderPayStep();
     }
@@ -1703,7 +1755,8 @@
       if (tenant) {
         prepararConceptosParaArrendatario(tenant);
       }
-      renderPayStep();
+      hidePayFieldError();
+      renderPayTenantsButtons();
     }
 
     function onPayStepDesdeChange(val) {
