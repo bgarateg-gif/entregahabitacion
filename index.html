@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Nuestra Casa | Entrega de Habitación</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -13,8 +14,7 @@
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
-    /* Evita zoom automático en iOS Safari al enfocar inputs */
-    input, select {
+    input, select, textarea {
       font-size: 16px !important;
     }
     @keyframes shake {
@@ -37,29 +37,64 @@
 <body class="bg-slate-50 text-slate-900 min-h-[100dvh] flex flex-col justify-between selection:bg-emerald-100 selection:text-emerald-900">
 
   <!-- ===================================================================== -->
-  <!-- PANTALLA 1: INICIO                                                    -->
+  <!-- PANTALLA 1: INICIO CON RECORDATORIO                                   -->
   <!-- ===================================================================== -->
-  <main id="screen-home" class="flex-1 flex flex-col items-center justify-center px-6 py-12 text-center max-w-md mx-auto w-full">
-    <div class="w-20 h-20 bg-slate-900 text-white rounded-3xl flex items-center justify-center shadow-xl shadow-slate-900/15 mb-6">
+  <main id="screen-home" class="flex-1 flex flex-col items-center justify-center px-6 py-10 text-center max-w-md mx-auto w-full">
+    <div class="w-20 h-20 bg-slate-900 text-white rounded-3xl flex items-center justify-center shadow-xl shadow-slate-900/15 mb-5">
       <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
         <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
       </svg>
     </div>
 
     <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 mb-2">Nuestra Casa</h1>
-    <p class="text-slate-500 text-sm mb-10 max-w-xs">
+    <p class="text-slate-500 text-sm mb-6 max-w-xs">
       Sistema interno de registro y entrega de habitaciones para nuevos arrendatarios.
     </p>
 
-    <button
-      onclick="openPinModal()"
-      class="w-full py-5 px-6 bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white font-bold text-lg rounded-2xl shadow-lg shadow-slate-900/20 transition-all flex items-center justify-center gap-3"
-    >
-      <span>Entregar Habitación</span>
-      <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-      </svg>
-    </button>
+    <div class="w-full bg-amber-50 border border-amber-200/90 rounded-2xl p-4 mb-8 text-left shadow-sm">
+      <div class="flex items-center gap-2 text-amber-800 font-bold text-xs uppercase tracking-wider mb-2.5">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>Antes de comenzar</span>
+      </div>
+      <ul class="space-y-2 text-sm text-amber-950 font-medium">
+        <li class="flex items-start gap-2">
+          <span class="text-amber-600 font-bold mt-0.5">•</span>
+          <span>Recuerda tener el documento de identificación a mano.</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-amber-600 font-bold mt-0.5">•</span>
+          <span>Recordar los días de pago y el precio de la habitación.</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-amber-600 font-bold mt-0.5">•</span>
+          <span>El precio de la garantía y las cuotas pactadas.</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="w-full space-y-3">
+      <button
+        onclick="openPinModal('entrega')"
+        class="w-full py-5 px-6 bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white font-bold text-lg rounded-2xl shadow-lg shadow-slate-900/20 transition-all flex items-center justify-center gap-3"
+      >
+        <span>Entregar Habitación</span>
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+        </svg>
+      </button>
+
+      <button
+        onclick="openPinModal('contrato')"
+        class="w-full py-4 px-6 bg-white hover:bg-slate-100 border-2 border-slate-200 active:scale-[0.98] text-slate-800 font-bold text-base rounded-2xl shadow-sm transition-all flex items-center justify-center gap-2.5"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        <span>Subir Contrato Firmado</span>
+      </button>
+    </div>
   </main>
 
   <!-- ===================================================================== -->
@@ -73,7 +108,7 @@
         </svg>
         Volver
       </button>
-      <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Acceso Trabajadores</span>
+      <span id="pin-mode-badge" class="text-xs font-bold uppercase tracking-wider text-slate-400">Acceso Trabajadores</span>
     </div>
 
     <div class="my-auto text-center">
@@ -85,7 +120,6 @@
       <h2 class="text-xl font-bold text-slate-900 mb-1">Ingresa el PIN de acceso</h2>
       <p class="text-sm text-slate-500 mb-6">Digita el código de 4 dígitos para continuar</p>
 
-      <!-- Indicadores visuales de 4 dígitos -->
       <div id="pin-dots" class="flex justify-center gap-4 mb-3">
         <div class="pin-box w-14 h-16 rounded-2xl border-2 border-slate-200 bg-white flex items-center justify-center text-2xl font-extrabold text-slate-900 transition-all"></div>
         <div class="pin-box w-14 h-16 rounded-2xl border-2 border-slate-200 bg-white flex items-center justify-center text-2xl font-extrabold text-slate-900 transition-all"></div>
@@ -97,7 +131,6 @@
         PIN incorrecto. Intenta nuevamente.
       </p>
 
-      <!-- Teclado numérico móvil -->
       <div class="grid grid-cols-3 gap-3 max-w-[280px] mx-auto">
         <button type="button" onclick="pressPin('1')" class="h-14 rounded-2xl bg-white border border-slate-200 text-xl font-bold text-slate-800 active:bg-slate-100 shadow-sm">1</button>
         <button type="button" onclick="pressPin('2')" class="h-14 rounded-2xl bg-white border border-slate-200 text-xl font-bold text-slate-800 active:bg-slate-100 shadow-sm">2</button>
@@ -122,26 +155,23 @@
   </section>
 
   <!-- ===================================================================== -->
-  <!-- PANTALLA 3: FORMULARIO PASO A PASO                                    -->
+  <!-- PANTALLA 3: FORMULARIO PASO A PASO (ENTREGA DE HABITACIÓN)            -->
   <!-- ===================================================================== -->
   <section id="screen-form" class="hidden flex-1 flex flex-col max-w-md mx-auto w-full">
-    <!-- Barra superior fija con progreso -->
     <header class="sticky top-0 z-10 bg-slate-50/95 backdrop-blur-sm px-6 pt-5 pb-3 border-b border-slate-200/70">
       <div class="flex items-center justify-between mb-2">
         <span class="text-xs font-extrabold tracking-wide uppercase text-slate-900">Nuestra Casa</span>
-        <span id="step-counter" class="text-xs font-semibold text-slate-500">Paso 1 de 18</span>
+        <span id="step-counter" class="text-xs font-semibold text-slate-500">Paso 1 de 21</span>
       </div>
       <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
         <div id="progress-bar" class="h-full bg-emerald-500 transition-all duration-300 rounded-full" style="width: 5%;"></div>
       </div>
     </header>
 
-    <!-- Contenedor dinámico de la pregunta actual -->
     <div id="step-container" class="flex-1 flex flex-col justify-center px-6 py-6">
       <!-- Se renderiza dinámicamente vía JavaScript -->
     </div>
 
-    <!-- Barra inferior de navegación -->
     <footer class="sticky bottom-0 bg-slate-50/95 backdrop-blur-sm px-6 py-4 border-t border-slate-200/70 flex gap-3">
       <button
         id="btn-prev"
@@ -166,42 +196,181 @@
   </section>
 
   <!-- ===================================================================== -->
+  <!-- PANTALLA 3B: SUBIR CONTRATO FIRMADO (PLANILLA MAESTRA + ESCÁNER PDF)  -->
+  <!-- ===================================================================== -->
+  <section id="screen-contract" class="hidden flex-1 flex flex-col max-w-md mx-auto w-full">
+    <header class="sticky top-0 z-10 bg-slate-50/95 backdrop-blur-sm px-6 pt-5 pb-3 border-b border-slate-200/70 flex items-center justify-between">
+      <button onclick="showScreen('home')" class="p-1.5 -ml-1.5 text-slate-500 hover:text-slate-900 flex items-center gap-1 text-sm font-semibold">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+        Inicio
+      </button>
+      <span class="text-xs font-extrabold tracking-wide uppercase text-slate-900">Contrato Notariado</span>
+    </header>
+
+    <div class="flex-1 px-6 py-5 space-y-5 overflow-y-auto">
+      <!-- Paso 1: Seleccionar Arrendatario Activo -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <label class="text-sm font-extrabold text-slate-900">1. Selecciona al arrendatario activo</label>
+          <button type="button" onclick="loadActiveTenants()" class="text-xs font-bold text-emerald-700 hover:underline">
+            Actualizar lista
+          </button>
+        </div>
+
+        <label class="flex items-center gap-2 text-xs text-slate-600 mb-3 cursor-pointer select-none">
+          <input id="contract-only-pending" type="checkbox" checked onchange="renderTenantsDropdown()" class="rounded border-slate-300 text-slate-900 focus:ring-0" />
+          <span>Mostrar solo pendientes de contrato</span>
+        </label>
+
+        <div id="tenants-loading" class="py-4 text-center text-xs font-semibold text-slate-500 flex items-center justify-center gap-2">
+          <span class="w-4 h-4 border-2 border-slate-300 border-t-emerald-500 rounded-full animate-spin"></span>
+          <span>Cargando arrendatarios desde Planilla Maestra...</span>
+        </div>
+
+        <div id="tenants-select-wrapper" class="hidden space-y-2">
+          <input
+            id="tenant-search"
+            type="text"
+            placeholder="Buscar por ID (ej. A05) o nombre..."
+            oninput="renderTenantsDropdown()"
+            class="w-full bg-slate-50 border border-slate-200 focus:border-slate-900 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm font-medium"
+          />
+          <div class="relative">
+            <select
+              id="contract-tenant-select"
+              onchange="onSelectTenant(this.value)"
+              class="w-full appearance-none bg-white border-2 border-slate-200 focus:border-slate-900 focus:outline-none rounded-xl px-3.5 py-3 pr-9 text-sm font-bold text-slate-900"
+            >
+              <option value="">Selecciona un arrendatario...</option>
+            </select>
+            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-500">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </div>
+          <p id="tenant-status-note" class="hidden text-xs font-semibold text-amber-700 bg-amber-50 px-3 py-2 rounded-lg"></p>
+        </div>
+      </div>
+
+      <!-- Paso 2: Escanear Páginas del Contrato -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-1">
+          <h3 class="text-sm font-extrabold text-slate-900">2. Escanea las hojas del contrato</h3>
+          <span id="contract-size-badge" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">0 págs</span>
+        </div>
+        <p class="text-xs text-slate-500 mb-3">
+          Cada foto se optimiza automáticamente en blanco y negro nítido para generar un PDF ligero.
+        </p>
+
+        <div id="contract-pages-grid" class="grid grid-cols-3 gap-2.5 mb-3">
+          <!-- Miniaturas de páginas escaneadas -->
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <label class="py-3 px-3 rounded-xl bg-slate-900 text-white font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-all shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span>Tomar foto hoja</span>
+            <input type="file" accept="image/*" capture="environment" onchange="handleContractPhotoAdd(this)" class="hidden" />
+          </label>
+
+          <label class="py-3 px-3 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-all">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span>Galería / PDF</span>
+            <input type="file" accept="image/*,application/pdf" multiple onchange="handleContractFileUpload(this)" class="hidden" />
+          </label>
+        </div>
+
+        <p id="direct-pdf-badge" class="hidden mt-3 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 flex items-center justify-between">
+          <span id="direct-pdf-name" class="truncate pr-2"></span>
+          <button type="button" onclick="clearDirectPdf()" class="text-red-600 font-bold shrink-0">Quitar</button>
+        </p>
+      </div>
+
+      <!-- Paso 3: Fecha Fin de Contrato (Opcional) -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+        <label for="contract-end-date" class="block text-sm font-extrabold text-slate-900 mb-1">
+          3. Fecha término de contrato (opcional)
+        </label>
+        <p class="text-xs text-slate-500 mb-2.5">Solo si deseas registrar fecha de vencimiento.</p>
+        <input
+          id="contract-end-date"
+          type="date"
+          class="w-full bg-slate-50 border border-slate-200 focus:border-slate-900 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900"
+        />
+      </div>
+
+      <p id="contract-error" class="hidden text-red-600 text-xs font-bold bg-red-50 border border-red-200 rounded-xl p-3"></p>
+    </div>
+
+    <footer class="sticky bottom-0 bg-slate-50/95 backdrop-blur-sm px-6 py-4 border-t border-slate-200/70">
+      <button
+        type="button"
+        onclick="submitSignedContract()"
+        class="w-full py-4 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base shadow-md active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+      >
+        <span>Guardar PDF en Drive y Planilla</span>
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+      </button>
+    </footer>
+  </section>
+
+  <!-- ===================================================================== -->
   <!-- PANTALLA 4: CARGANDO / PROCESANDO                                     -->
   <!-- ===================================================================== -->
   <section id="screen-loading" class="hidden flex-1 flex flex-col items-center justify-center px-6 py-12 text-center max-w-md mx-auto w-full">
     <div class="w-16 h-16 border-4 border-slate-200 border-t-emerald-500 rounded-full animate-spin mb-6"></div>
-    <h2 class="text-xl font-bold text-slate-900 mb-2">Registrando entrega...</h2>
-    <p class="text-sm text-slate-500 max-w-xs">
-      Guardando datos en la planilla y enviando los correos de confirmación. No cierres esta ventana.
+    <h2 id="loading-title" class="text-xl font-bold text-slate-900 mb-2">Registrando entrega...</h2>
+    <p id="loading-subtitle" class="text-sm text-slate-500 max-w-xs">
+      Subiendo foto del documento, guardando en la planilla y enviando correos. No cierres esta ventana.
     </p>
   </section>
 
   <!-- ===================================================================== -->
   <!-- PANTALLA 5: ÉXITO                                                     -->
   <!-- ===================================================================== -->
-  <section id="screen-success" class="hidden flex-1 flex flex-col items-center justify-center px-6 py-12 text-center max-w-md mx-auto w-full">
-    <div class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mb-6 shadow-sm">
-      <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+  <section id="screen-success" class="hidden flex-1 flex flex-col items-center justify-center px-6 py-10 text-center max-w-md mx-auto w-full">
+    <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mb-4 shadow-sm">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-9 h-9" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
         <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
       </svg>
     </div>
 
-    <h2 class="text-2xl font-extrabold text-slate-900 mb-2">¡Entrega Registrada!</h2>
-    <p class="text-sm text-slate-500 mb-6">
-      Los datos fueron guardados correctamente y se enviaron los correos a administración y al arrendatario.
+    <h2 id="success-title" class="text-2xl font-extrabold text-slate-900 mb-1.5">¡Entrega Registrada!</h2>
+    <p id="success-subtitle" class="text-sm text-slate-500 mb-5">
+      Los datos, la foto y el link de bienvenida por WhatsApp quedaron guardados en la planilla.
     </p>
 
-    <div id="success-summary" class="w-full bg-white border border-slate-200 rounded-2xl p-4 mb-8 text-left text-sm space-y-1.5 shadow-sm">
+    <div id="success-summary" class="w-full bg-white border border-slate-200 rounded-2xl p-4 mb-6 text-left text-sm space-y-1.5 shadow-sm">
       <!-- Resumen dinámico -->
     </div>
 
-    <button
-      type="button"
-      onclick="resetForNewRoom()"
-      class="w-full py-4 px-6 bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white font-bold text-base rounded-2xl shadow-lg shadow-slate-900/15 transition-all"
-    >
-      Registrar otra habitación
-    </button>
+    <div class="w-full space-y-2.5">
+      <button
+        id="btn-success-again"
+        type="button"
+        onclick="resetForNewRoom()"
+        class="w-full py-4 px-6 bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white font-bold text-base rounded-2xl shadow-md transition-all"
+      >
+        Registrar otra habitación
+      </button>
+      <button
+        type="button"
+        onclick="showScreen('home')"
+        class="w-full py-3.5 px-6 bg-white border border-slate-200 text-slate-700 font-semibold text-sm rounded-2xl active:scale-[0.98] transition-all"
+      >
+        Volver al inicio
+      </button>
+    </div>
   </section>
 
   <!-- ===================================================================== -->
@@ -216,12 +385,13 @@
 
     <h2 class="text-2xl font-extrabold text-slate-900 mb-2">Error de conexión</h2>
     <p class="text-sm text-slate-500 mb-3">
-      No se pudo completar el registro. Verifica tu conexión a internet e inténtalo de nuevo (tus datos siguen guardados).
+      No se pudo completar el registro. Verifica tu conexión a internet e inténtalo de nuevo (tus datos y archivos siguen guardados).
     </p>
     <p id="error-detail" class="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl p-3 mb-8 w-full break-words"></p>
 
     <div class="w-full space-y-3">
       <button
+        id="btn-error-retry"
         type="button"
         onclick="submitForm()"
         class="w-full py-4 px-6 bg-slate-900 text-white font-bold text-base rounded-2xl shadow-md active:scale-[0.98] transition-all"
@@ -229,6 +399,7 @@
         Reintentar envío
       </button>
       <button
+        id="btn-error-back"
         type="button"
         onclick="showScreen('form')"
         class="w-full py-3.5 px-6 bg-white border border-slate-200 text-slate-700 font-semibold text-sm rounded-2xl active:scale-[0.98] transition-all"
@@ -242,13 +413,34 @@
   <!-- LÓGICA DE LA APLICACIÓN                                               -->
   <!-- ===================================================================== -->
   <script>
-    // PEGA AQUÍ LA URL DE TU APLICACIÓN WEB DE GOOGLE APPS SCRIPT
     const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxyLvkqvljg5wovkRmJ04s-NuOS2p5QmH0WHB9B4I72B7JXEdHuNHqlt0u_N5NJ5LRwig/exec";
     const ACCESS_PIN = "2512";
 
-    // Estado de la aplicación
+    const HABITACIONES_POR_CASA = {
+      "Parral": [
+        "P01", "P02", "P03", "P04", "P05", "P06", "P07", "P08", "P09", "P10",
+        "P11", "P12", "P13", "P14", "P15", "P16", "P17", "P18", "P19", "P20",
+        "P21", "P22", "P23", "P24", "P25", "P26", "P27", "P28", "P29"
+      ],
+      "Hodie": [
+        "H01", "H02", "H03"
+      ],
+      "Malebran": [
+        "M0", "M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08", "M09"
+      ],
+      "Los Paltos": [
+        "LP01", "LP02", "LP03", "LP04", "LP05", "LP06", "LP07", "LP08", "LP09", "LP10"
+      ]
+    };
+
     let currentPin = "";
+    let pinMode = "entrega"; // "entrega" | "contrato"
     let currentStepIdx = 0;
+
+    // Estado para subida de contratos
+    let activeTenantsList = [];
+    let scannedContractPages = []; // [{ dataUrl, width, height, bytesApprox }]
+    let directPdfBase64 = "";
 
     const initialFormData = {
       trabajador: "",
@@ -258,23 +450,25 @@
       fechaNacimiento: "",
       tipoDocumento: "",
       numeroDocumento: "",
+      fotoDocumento: "",
       nacionalidad: "",
       nacionalidadOtro: "",
-      telefono: "+56 ",
+      telefono: "569",
       correo: "",
       tipoContrato: "",
       valorArriendo: "",
       valorGarantia: "",
+      cuotasGarantia: "",
       diaPago: "",
       emergenciaNombre: "",
-      emergenciaTelefono: "+56 ",
+      emergenciaTelefono: "569",
       emergenciaNacionalidad: "",
-      emergenciaParentesco: ""
+      emergenciaParentesco: "",
+      comentarios: ""
     };
 
     let formData = { ...initialFormData };
 
-    // Definición de los 19 pasos
     const steps = [
       {
         id: 1,
@@ -298,10 +492,10 @@
         id: 3,
         key: "habitacion",
         label: "Número de habitación",
-        subtitle: "Indica el número o identificador de la pieza",
-        type: "text",
-        placeholder: "Ej: 4 o 12B",
-        required: true
+        getSubtitle: () => `Selecciona la habitación correspondiente a Casa ${formData.casa || ""}`,
+        type: "select",
+        required: true,
+        getOptions: () => HABITACIONES_POR_CASA[formData.casa] || []
       },
       {
         id: 4,
@@ -340,6 +534,14 @@
       },
       {
         id: 8,
+        key: "fotoDocumento",
+        label: "Foto del documento de identificación",
+        subtitle: "Toma una foto clara y legible del documento",
+        type: "photo",
+        required: true
+      },
+      {
+        id: 9,
         key: "nacionalidad",
         label: "País de nacionalidad",
         subtitle: "Selecciona el país de origen",
@@ -348,7 +550,7 @@
         options: ["Chile", "Venezuela", "Colombia", "Perú", "Otro"]
       },
       {
-        id: 9,
+        id: 10,
         key: "nacionalidadOtro",
         label: "Si es otro, escribir país",
         subtitle: "Campo opcional: especifica la nacionalidad",
@@ -358,16 +560,16 @@
         conditional: true
       },
       {
-        id: 10,
+        id: 11,
         key: "telefono",
         label: "Número de teléfono",
-        subtitle: "Incluye el código de país (+)",
+        subtitle: "Ingresa el número con código de país, sin el signo +",
         type: "tel",
-        placeholder: "+56 9 1234 5678",
+        placeholder: "Ej: 56912345678",
         required: true
       },
       {
-        id: 11,
+        id: 12,
         key: "correo",
         label: "Correo electrónico",
         subtitle: "Aquí enviaremos la copia de contrato y bienvenida",
@@ -376,7 +578,7 @@
         required: true
       },
       {
-        id: 12,
+        id: 13,
         key: "tipoContrato",
         label: "Tipo de contrato",
         subtitle: "Selecciona la modalidad de pago acordada",
@@ -385,7 +587,7 @@
         options: ["Mensual", "Semanal"]
       },
       {
-        id: 13,
+        id: 14,
         key: "valorArriendo",
         label: "Valor de arriendo",
         subtitle: "Ingresa el monto numérico sin puntos ni símbolos",
@@ -394,7 +596,7 @@
         required: true
       },
       {
-        id: 14,
+        id: 15,
         key: "valorGarantia",
         label: "Valor garantía",
         subtitle: "Ingresa el monto numérico de la garantía",
@@ -403,7 +605,16 @@
         required: true
       },
       {
-        id: 15,
+        id: 16,
+        key: "cuotasGarantia",
+        label: "Cuotas de pago de la garantía",
+        subtitle: "Indica en cuántas cuotas se pagará la garantía",
+        type: "installments",
+        placeholder: "Ej: 1 o 2",
+        required: true
+      },
+      {
+        id: 17,
         key: "diaPago",
         label: "Día de pago",
         subtitle: "Número de día en que corresponde pagar",
@@ -412,7 +623,7 @@
         required: true
       },
       {
-        id: 16,
+        id: 18,
         section: "Contacto de Emergencia",
         key: "emergenciaNombre",
         label: "Nombre contacto de emergencia",
@@ -422,27 +633,27 @@
         required: true
       },
       {
-        id: 17,
+        id: 19,
         section: "Contacto de Emergencia",
         key: "emergenciaTelefono",
         label: "Número de teléfono",
-        subtitle: "Teléfono del contacto de emergencia",
+        subtitle: "Teléfono del contacto de emergencia, sin el signo +",
         type: "tel",
-        placeholder: "+56 9 8765 4321",
+        placeholder: "Ej: 56987654321",
         required: true
       },
       {
-        id: 18,
+        id: 20,
         section: "Contacto de Emergencia",
         key: "emergenciaNacionalidad",
-        label: "Nacionalidad",
+        label: "País / Nacionalidad",
         subtitle: "País de origen del contacto de emergencia",
         type: "text",
-        placeholder: "Ej: Chilena / Venezolana",
+        placeholder: "Ej: Chile / Venezuela",
         required: true
       },
       {
-        id: 19,
+        id: 21,
         section: "Contacto de Emergencia",
         key: "emergenciaParentesco",
         label: "Parentesco",
@@ -450,6 +661,15 @@
         type: "text",
         placeholder: "Ej: Madre, Hermano, Pareja, Amigo",
         required: true
+      },
+      {
+        id: 22,
+        key: "comentarios",
+        label: "Comentarios (opcional)",
+        subtitle: "Agrega observaciones sobre estado de la habitación u otros acuerdos",
+        type: "textarea",
+        placeholder: "Ej: Se entrega juego de 2 llaves, cama equipada...",
+        required: false
       }
     ];
 
@@ -457,7 +677,7 @@
     // NAVEGACIÓN ENTRE PANTALLAS
     // =========================================================================
     function showScreen(screenName) {
-      const screens = ["home", "pin", "form", "loading", "success", "error"];
+      const screens = ["home", "pin", "form", "contract", "loading", "success", "error"];
       screens.forEach(s => {
         document.getElementById(`screen-${s}`).classList.add("hidden");
       });
@@ -467,10 +687,13 @@
     // =========================================================================
     // LÓGICA DE PIN (2512)
     // =========================================================================
-    function openPinModal() {
+    function openPinModal(mode = "entrega") {
+      pinMode = mode;
       currentPin = "";
       updatePinUI();
       document.getElementById("pin-error").classList.add("opacity-0");
+      document.getElementById("pin-mode-badge").textContent =
+        mode === "contrato" ? "Subir Contrato" : "Entrega Habitación";
       showScreen("pin");
     }
 
@@ -513,9 +736,13 @@
 
     function verifyPin() {
       if (currentPin === ACCESS_PIN) {
-        currentStepIdx = 0;
-        renderStep();
-        showScreen("form");
+        if (pinMode === "contrato") {
+          openContractScreen();
+        } else {
+          currentStepIdx = 0;
+          renderStep();
+          showScreen("form");
+        }
       } else {
         const dotsContainer = document.getElementById("pin-dots");
         const errorMsg = document.getElementById("pin-error");
@@ -529,7 +756,6 @@
       }
     }
 
-    // Soporte para teclado físico en pantalla de PIN
     document.addEventListener("keydown", (e) => {
       if (!document.getElementById("screen-pin").classList.contains("hidden")) {
         if (/^[0-9]$/.test(e.key)) pressPin(e.key);
@@ -538,18 +764,393 @@
     });
 
     // =========================================================================
+    // FLUJO: SUBIR CONTRATO FIRMADO (ESCÁNER MULTIPÁGINA LIGERO)
+    // =========================================================================
+    function openContractScreen() {
+      scannedContractPages = [];
+      directPdfBase64 = "";
+      document.getElementById("direct-pdf-badge").classList.add("hidden");
+      document.getElementById("contract-end-date").value = "";
+      document.getElementById("tenant-search").value = "";
+      document.getElementById("tenant-status-note").classList.add("hidden");
+      hideContractError();
+      renderContractPages();
+      showScreen("contract");
+      loadActiveTenants();
+    }
+
+    async function loadActiveTenants() {
+      const loadingEl = document.getElementById("tenants-loading");
+      const wrapperEl = document.getElementById("tenants-select-wrapper");
+      loadingEl.classList.remove("hidden");
+      wrapperEl.classList.add("hidden");
+      hideContractError();
+
+      try {
+        const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=getArrendatarios`);
+        const json = await res.json();
+
+        if (json.status !== "success") {
+          throw new Error(json.message || "No se pudo leer la lista de arrendatarios.");
+        }
+
+        activeTenantsList = json.arrendatarios || [];
+        loadingEl.classList.add("hidden");
+        wrapperEl.classList.remove("hidden");
+        renderTenantsDropdown();
+      } catch (err) {
+        loadingEl.classList.add("hidden");
+        showContractError("Error al cargar arrendatarios: " + err.message);
+      }
+    }
+
+    function renderTenantsDropdown() {
+      const selectEl = document.getElementById("contract-tenant-select");
+      const onlyPending = document.getElementById("contract-only-pending").checked;
+      const query = (document.getElementById("tenant-search").value || "").trim().toLowerCase();
+      const prevVal = selectEl.value;
+
+      const filtered = activeTenantsList.filter(t => {
+        if (onlyPending && t.tieneContrato) return false;
+        if (!query) return true;
+        const text = `${t.id} ${t.nombre} ${t.casa} ${t.habitacion}`.toLowerCase();
+        return text.includes(query);
+      });
+
+      const optionsHtml = filtered.map(t => {
+        const ubicacion = [t.casa, t.habitacion].filter(Boolean).join(" ");
+        const suffix = t.tieneContrato ? " (Ya tiene PDF)" : "";
+        const label = `${t.id} - ${t.nombre}${ubicacion ? ` (${ubicacion})` : ""}${suffix}`;
+        return `<option value="${t.id}" ${prevVal === t.id ? "selected" : ""}>${label}</option>`;
+      }).join("");
+
+      selectEl.innerHTML = `<option value="">Selecciona un arrendatario (${filtered.length})...</option>${optionsHtml}`;
+      onSelectTenant(selectEl.value);
+    }
+
+    function onSelectTenant(id) {
+      const noteEl = document.getElementById("tenant-status-note");
+      const tenant = activeTenantsList.find(t => t.id === id);
+      if (tenant && tenant.tieneContrato) {
+        noteEl.textContent = "Este arrendatario ya tiene un contrato guardado. Si subes uno nuevo, se actualizará su enlace.";
+        noteEl.classList.remove("hidden");
+      } else {
+        noteEl.classList.add("hidden");
+      }
+      hideContractError();
+    }
+
+    // Procesa cada página fotografiada en escala de grises nítida y ligera
+    function compressDocumentPage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const MAX_WIDTH = 1240;
+            let width = img.width;
+            let height = img.height;
+            if (width > MAX_WIDTH) {
+              height = Math.round((height * MAX_WIDTH) / width);
+              width = MAX_WIDTH;
+            }
+
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+
+            // Escala de grises + ligero contraste para texto de notaría
+            const imgData = ctx.getImageData(0, 0, width, height);
+            const d = imgData.data;
+            for (let i = 0; i < d.length; i += 4) {
+              const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+              const contrasted = Math.min(255, Math.max(0, (gray - 128) * 1.18 + 134));
+              d[i] = contrasted;
+              d[i + 1] = contrasted;
+              d[i + 2] = contrasted;
+            }
+            ctx.putImageData(imgData, 0, 0);
+
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.65);
+            const bytesApprox = Math.round((dataUrl.length * 3) / 4);
+            resolve({ dataUrl, width, height, bytesApprox });
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleContractPhotoAdd(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      clearDirectPdf();
+      hideContractError();
+
+      try {
+        const pageObj = await compressDocumentPage(file);
+        scannedContractPages.push(pageObj);
+        renderContractPages();
+      } catch (err) {
+        showContractError("No se pudo procesar la foto. Intenta nuevamente.");
+      } finally {
+        input.value = "";
+      }
+    }
+
+    async function handleContractFileUpload(input) {
+      const files = Array.from(input.files || []);
+      if (!files.length) return;
+      hideContractError();
+
+      const pdfFile = files.find(f => f.type === "application/pdf");
+      if (pdfFile) {
+        scannedContractPages = [];
+        renderContractPages();
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          directPdfBase64 = ev.target.result;
+          document.getElementById("direct-pdf-name").textContent = `PDF: ${pdfFile.name}`;
+          document.getElementById("direct-pdf-badge").classList.remove("hidden");
+          updateContractSizeBadge();
+        };
+        reader.readAsDataURL(pdfFile);
+        input.value = "";
+        return;
+      }
+
+      clearDirectPdf();
+      try {
+        for (const f of files) {
+          if (f.type.startsWith("image/")) {
+            const pageObj = await compressDocumentPage(f);
+            scannedContractPages.push(pageObj);
+          }
+        }
+        renderContractPages();
+      } catch (err) {
+        showContractError("Error al procesar una de las imágenes.");
+      } finally {
+        input.value = "";
+      }
+    }
+
+    function clearDirectPdf() {
+      directPdfBase64 = "";
+      document.getElementById("direct-pdf-badge").classList.add("hidden");
+      updateContractSizeBadge();
+    }
+
+    function removeContractPage(idx) {
+      scannedContractPages.splice(idx, 1);
+      renderContractPages();
+    }
+
+    function updateContractSizeBadge() {
+      const badge = document.getElementById("contract-size-badge");
+      if (directPdfBase64) {
+        const kb = Math.round((directPdfBase64.length * 3) / 4 / 1024);
+        badge.textContent = `PDF listo (~${kb} KB)`;
+        return;
+      }
+      const totalBytes = scannedContractPages.reduce((acc, p) => acc + p.bytesApprox, 0);
+      const kb = Math.round(totalBytes / 1024);
+      badge.textContent = `${scannedContractPages.length} pág${scannedContractPages.length === 1 ? "" : "s"} (~${kb} KB)`;
+    }
+
+    function renderContractPages() {
+      const grid = document.getElementById("contract-pages-grid");
+      updateContractSizeBadge();
+
+      if (!scannedContractPages.length) {
+        grid.innerHTML = "";
+        return;
+      }
+
+      grid.innerHTML = scannedContractPages.map((p, idx) => `
+        <div class="relative rounded-xl overflow-hidden border border-slate-300 bg-slate-100 aspect-[3/4] shadow-sm">
+          <img src="${p.dataUrl}" alt="Página ${idx + 1}" class="w-full h-full object-cover" />
+          <span class="absolute bottom-1 left-1 bg-slate-900/85 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">
+            Pág ${idx + 1}
+          </span>
+          <button
+            type="button"
+            onclick="removeContractPage(${idx})"
+            class="absolute top-1 right-1 w-6 h-6 rounded-full bg-red-600 text-white text-xs font-extrabold flex items-center justify-center shadow"
+          >
+            ×
+          </button>
+        </div>
+      `).join("");
+    }
+
+    function buildMultipaginaPdfBase64() {
+      if (directPdfBase64) return directPdfBase64;
+
+      const { jsPDF } = window.jspdf;
+      const first = scannedContractPages[0];
+      const firstLandscape = first.width > first.height;
+
+      const doc = new jsPDF({
+        orientation: firstLandscape ? "landscape" : "portrait",
+        unit: "mm",
+        format: "a4",
+        compress: true
+      });
+
+      scannedContractPages.forEach((page, idx) => {
+        const isLandscape = page.width > page.height;
+        if (idx > 0) {
+          doc.addPage("a4", isLandscape ? "landscape" : "portrait");
+        }
+        const pageW = doc.internal.pageSize.getWidth();
+        const pageH = doc.internal.pageSize.getHeight();
+        const ratio = Math.min(pageW / page.width, pageH / page.height);
+        const renderW = page.width * ratio;
+        const renderH = page.height * ratio;
+        const offsetX = (pageW - renderW) / 2;
+        const offsetY = (pageH - renderH) / 2;
+
+        doc.addImage(page.dataUrl, "JPEG", offsetX, offsetY, renderW, renderH, undefined, "FAST");
+      });
+
+      return doc.output("datauristring");
+    }
+
+    function showContractError(msg) {
+      const el = document.getElementById("contract-error");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    function hideContractError() {
+      document.getElementById("contract-error").classList.add("hidden");
+    }
+
+    async function submitSignedContract() {
+      const selectedId = document.getElementById("contract-tenant-select").value;
+      if (!selectedId) {
+        showContractError("Selecciona un arrendatario de la lista.");
+        return;
+      }
+
+      if (!directPdfBase64 && scannedContractPages.length === 0) {
+        showContractError("Escanea al menos una página del contrato o adjunta un PDF.");
+        return;
+      }
+
+      const tenant = activeTenantsList.find(t => t.id === selectedId);
+      const fechaFinContrato = document.getElementById("contract-end-date").value || "";
+
+      document.getElementById("loading-title").textContent = "Generando y subiendo PDF...";
+      document.getElementById("loading-subtitle").textContent =
+        "Comprimiendo contrato notariado, guardando en Drive y actualizando la Planilla Maestra.";
+      showScreen("loading");
+
+      try {
+        const pdfBase64 = buildMultipaginaPdfBase64();
+
+        const response = await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            accion: "subirContrato",
+            idArrendatario: tenant.id,
+            nombre: tenant.nombre,
+            casa: tenant.casa,
+            habitacion: tenant.habitacion,
+            fechaFinContrato: fechaFinContrato,
+            pdfBase64: pdfBase64
+          })
+        });
+
+        if (!response.ok) throw new Error(`Error HTTP ${response.status}`);
+        const result = await response.json();
+
+        if (result.status !== "success") {
+          throw new Error(result.message || "Error al guardar el contrato.");
+        }
+
+        document.getElementById("success-title").textContent = "¡Contrato Guardado!";
+        document.getElementById("success-subtitle").textContent =
+          "El PDF ligero quedó almacenado en Drive junto a las cédulas y vinculado en la Planilla Maestra.";
+        document.getElementById("success-summary").innerHTML = `
+          <div class="flex justify-between"><span class="text-slate-500">ID:</span><span class="font-bold text-slate-900">${tenant.id}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Arrendatario:</span><span class="font-bold text-slate-900">${tenant.nombre}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Casa / Hab:</span><span class="font-bold text-slate-900">${tenant.casa || "-"} ${tenant.habitacion || ""}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Páginas PDF:</span><span class="font-bold text-slate-900">${directPdfBase64 ? "Archivo PDF" : scannedContractPages.length}</span></div>
+        `;
+
+        const btnAgain = document.getElementById("btn-success-again");
+        btnAgain.textContent = "Subir otro contrato";
+        btnAgain.onclick = openContractScreen;
+
+        showScreen("success");
+      } catch (err) {
+        document.getElementById("error-detail").textContent = err.message;
+        document.getElementById("btn-error-retry").onclick = submitSignedContract;
+        document.getElementById("btn-error-back").onclick = () => showScreen("contract");
+        showScreen("error");
+      }
+    }
+
+    // =========================================================================
+    // CÁLCULO INFORMATIVO DE CUOTAS DE GARANTÍA
+    // =========================================================================
+    function getInstallmentInfoHtml(cuotasVal) {
+      const garantia = Number(formData.valorGarantia) || 0;
+      const cuotas = Number(cuotasVal) || 0;
+
+      if (cuotas >= 1) {
+        const porCuota = Math.round(garantia / cuotas);
+        return `
+          <div class="flex items-center justify-between text-xs text-emerald-800 mb-1">
+            <span>Garantía total:</span>
+            <span class="font-bold">$ ${garantia.toLocaleString("es-CL")}</span>
+          </div>
+          <div class="flex items-center justify-between text-sm text-emerald-950 font-extrabold pt-1 border-t border-emerald-200/70">
+            <span>Valor referencial por cuota:</span>
+            <span>$ ${porCuota.toLocaleString("es-CL")}</span>
+          </div>
+        `;
+      }
+
+      return `
+        <p class="text-xs text-slate-500">
+          Garantía ingresada: <strong class="text-slate-700">$ ${garantia.toLocaleString("es-CL")}</strong>. Digita el número de cuotas para ver el valor de cada una.
+        </p>
+      `;
+    }
+
+    function handleInstallmentsInput(val) {
+      const clean = val.replace(/\D/g, "");
+      formData.cuotasGarantia = clean;
+      const inputEl = document.getElementById("field-input");
+      if (inputEl) inputEl.value = clean;
+      const previewEl = document.getElementById("installment-preview");
+      if (previewEl) {
+        previewEl.innerHTML = getInstallmentInfoHtml(clean);
+      }
+      hideFieldError();
+    }
+
+    // =========================================================================
     // RENDERIZADO DEL FORMULARIO PASO A PASO
     // =========================================================================
     function renderStep() {
       const step = steps[currentStepIdx];
       const container = document.getElementById("step-container");
       const currentValue = formData[step.key] || "";
+      const subtitleText = step.getSubtitle ? step.getSubtitle() : step.subtitle;
 
-      // Cálculo dinámico del progreso (considerando paso condicional 9)
       const isOtherCountry = formData.nacionalidad === "Otro";
-      const totalVisibleSteps = isOtherCountry ? 19 : 18;
+      const totalVisibleSteps = isOtherCountry ? 22 : 21;
       let visibleStepNumber = currentStepIdx + 1;
-      if (!isOtherCountry && currentStepIdx > 8) {
+      if (!isOtherCountry && currentStepIdx > 9) {
         visibleStepNumber = currentStepIdx;
       }
 
@@ -557,11 +1158,9 @@
       const progressPct = Math.round((visibleStepNumber / totalVisibleSteps) * 100);
       document.getElementById("progress-bar").style.width = `${progressPct}%`;
 
-      // Botón Anterior
       const btnPrev = document.getElementById("btn-prev");
       btnPrev.style.visibility = currentStepIdx === 0 ? "hidden" : "visible";
 
-      // Botón Siguiente / Registrar Entrega
       const btnNext = document.getElementById("btn-next");
       const btnNextText = document.getElementById("btn-next-text");
       const btnNextIcon = document.getElementById("btn-next-icon");
@@ -578,7 +1177,6 @@
         btnNextIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />`;
       }
 
-      // Badge de sección (Contacto de Emergencia)
       const sectionBadge = step.section
         ? `<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold uppercase tracking-wider mb-3 w-fit">
              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -591,7 +1189,8 @@
       let inputHtml = "";
 
       if (step.type === "select") {
-        const optionsHtml = step.options
+        const selectOptions = step.getOptions ? step.getOptions() : (step.options || []);
+        const optionsHtml = selectOptions
           .map(opt => `<option value="${opt}" ${currentValue === opt ? "selected" : ""}>${opt}</option>`)
           .join("");
         inputHtml = `
@@ -636,6 +1235,53 @@
         }).join("");
 
         inputHtml = `<div class="space-y-3">${buttonsHtml}</div>`;
+      } else if (step.type === "photo") {
+        if (currentValue) {
+          inputHtml = `
+            <div class="space-y-3">
+              <div class="relative rounded-2xl overflow-hidden border-2 border-emerald-500 bg-slate-900 shadow-md">
+                <img src="${currentValue}" alt="Foto del documento" class="w-full max-h-64 object-contain mx-auto" />
+                <div class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 flex items-center justify-center gap-1.5">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                  <span>Foto capturada correctamente</span>
+                </div>
+              </div>
+              <label class="w-full py-3.5 px-4 rounded-2xl border-2 border-slate-300 bg-white text-slate-700 font-bold text-sm flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span>Volver a tomar foto</span>
+                <input type="file" accept="image/*" capture="environment" onchange="handlePhotoCapture(this)" class="hidden" />
+              </label>
+            </div>
+          `;
+        } else {
+          inputHtml = `
+            <label class="w-full py-10 px-6 rounded-2xl border-2 border-dashed border-slate-300 hover:border-slate-900 bg-white flex flex-col items-center justify-center text-center cursor-pointer active:scale-[0.98] transition-all shadow-sm">
+              <div class="w-16 h-16 rounded-full bg-slate-900 text-emerald-400 flex items-center justify-center mb-3 shadow-md">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+              </div>
+              <span class="text-base font-bold text-slate-900 mb-1">Tocar para abrir cámara</span>
+              <span class="text-xs text-slate-500">Enfoca bien el documento por el frente</span>
+              <input type="file" accept="image/*" capture="environment" onchange="handlePhotoCapture(this)" class="hidden" />
+            </label>
+          `;
+        }
+      } else if (step.type === "textarea") {
+        inputHtml = `
+          <textarea
+            id="field-input"
+            rows="4"
+            placeholder="${step.placeholder || ""}"
+            oninput="updateValue(this.value)"
+            class="w-full bg-white border-2 border-slate-200 focus:border-slate-900 focus:outline-none rounded-2xl px-4 py-3.5 text-base font-medium text-slate-900 transition-colors shadow-sm resize-none"
+          >${currentValue}</textarea>
+        `;
       } else if (step.type === "currency") {
         const formattedPreview = currentValue
           ? `$ ${Number(currentValue).toLocaleString("es-CL")}`
@@ -661,12 +1307,32 @@
             </p>
           </div>
         `;
+      } else if (step.type === "installments") {
+        inputHtml = `
+          <div>
+            <input
+              id="field-input"
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              value="${currentValue}"
+              placeholder="${step.placeholder}"
+              oninput="handleInstallmentsInput(this.value)"
+              onkeydown="handleEnterKey(event)"
+              class="w-full bg-white border-2 border-slate-200 focus:border-slate-900 focus:outline-none rounded-2xl px-4 py-4 text-lg font-semibold text-slate-900 transition-colors shadow-sm"
+            />
+            <div id="installment-preview" class="mt-3 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200/80">
+              ${getInstallmentInfoHtml(currentValue)}
+            </div>
+          </div>
+        `;
       } else if (step.type === "tel") {
         inputHtml = `
           <input
             id="field-input"
             type="tel"
-            inputmode="tel"
+            inputmode="numeric"
+            pattern="[0-9]*"
             value="${currentValue}"
             placeholder="${step.placeholder}"
             oninput="handlePhoneInput(this)"
@@ -695,7 +1361,7 @@
         <div class="step-enter">
           ${sectionBadge}
           <h2 class="text-2xl font-extrabold text-slate-900 leading-tight mb-1.5">${step.label}</h2>
-          <p class="text-sm text-slate-500 mb-6">${step.subtitle}</p>
+          <p class="text-sm text-slate-500 mb-6">${subtitleText}</p>
           ${inputHtml}
           <p id="field-error" class="hidden text-red-600 text-sm font-semibold mt-3 flex items-center gap-1.5">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
@@ -706,9 +1372,8 @@
         </div>
       `;
 
-      // Enfocar automáticamente campos de texto/número/email
       const inputEl = document.getElementById("field-input");
-      if (inputEl && ["text", "email", "tel", "currency", "number"].includes(step.type)) {
+      if (inputEl && ["text", "email", "tel", "currency", "installments", "number", "textarea"].includes(step.type)) {
         setTimeout(() => {
           inputEl.focus();
           if (step.type === "tel") {
@@ -717,6 +1382,40 @@
           }
         }, 50);
       }
+    }
+
+    // =========================================================================
+    // CAPTURA Y COMPRESIÓN DE FOTO DEL DOCUMENTO
+    // =========================================================================
+    function handlePhotoCapture(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          const MAX_WIDTH = 1280;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > MAX_WIDTH) {
+            height = Math.round((height * MAX_WIDTH) / width);
+            width = MAX_WIDTH;
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+
+          formData.fotoDocumento = canvas.toDataURL("image/jpeg", 0.75);
+          renderStep();
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
     }
 
     // =========================================================================
@@ -749,20 +1448,24 @@
     }
 
     function handlePhoneInput(el) {
-      let val = el.value;
-      if (!val.startsWith("+")) {
-        val = "+" + val.replace(/^\+*/, "");
-      }
-      val = "+" + val.slice(1).replace(/[^0-9\s-]/g, "");
-      el.value = val;
+      const cleanDigits = el.value.replace(/\D/g, "");
+      el.value = cleanDigits;
       const step = steps[currentStepIdx];
-      formData[step.key] = val;
+      formData[step.key] = cleanDigits;
       hideFieldError();
     }
 
     function selectButtonOption(option) {
       const step = steps[currentStepIdx];
       formData[step.key] = option;
+
+      if (step.key === "casa") {
+        const habitacionesValidas = HABITACIONES_POR_CASA[option] || [];
+        if (!habitacionesValidas.includes(formData.habitacion)) {
+          formData.habitacion = "";
+        }
+      }
+
       renderStep();
     }
 
@@ -795,15 +1498,28 @@
 
       if (!step.required) return true;
 
+      if (step.type === "photo" && !val) {
+        showFieldError("Debes tomar una foto del documento para continuar.");
+        return false;
+      }
+
       if (!val) {
         showFieldError("Por favor completa este campo para continuar.");
         return false;
       }
 
+      if (step.type === "installments") {
+        const cuotas = Number(val);
+        if (cuotas < 1) {
+          showFieldError("Ingresa un número de cuotas válido (mínimo 1).");
+          return false;
+        }
+      }
+
       if (step.type === "tel") {
         const digits = val.replace(/\D/g, "");
         if (digits.length < 8) {
-          showFieldError("Ingresa un número de teléfono válido con prefijo (+).");
+          showFieldError("Ingresa un número de teléfono válido sin el signo + (mínimo 8 dígitos).");
           return false;
         }
       }
@@ -830,13 +1546,12 @@
     function nextStep() {
       if (!validateCurrentStep()) return;
 
-      // Regla condicional paso 8 -> paso 9 ("Si es otro, escribir país")
-      if (currentStepIdx === 7) {
+      if (currentStepIdx === 8) {
         if (formData.nacionalidad === "Otro") {
-          currentStepIdx = 8;
+          currentStepIdx = 9;
         } else {
           formData.nacionalidadOtro = "";
-          currentStepIdx = 9;
+          currentStepIdx = 10;
         }
         renderStep();
         return;
@@ -853,9 +1568,8 @@
     function prevStep() {
       if (currentStepIdx === 0) return;
 
-      // Si estamos en paso 10 (índice 9) y no se eligió "Otro", saltar hacia atrás al paso 8 (índice 7)
-      if (currentStepIdx === 9 && formData.nacionalidad !== "Otro") {
-        currentStepIdx = 7;
+      if (currentStepIdx === 10 && formData.nacionalidad !== "Otro") {
+        currentStepIdx = 8;
       } else {
         currentStepIdx--;
       }
@@ -863,9 +1577,12 @@
     }
 
     // =========================================================================
-    // ENVÍO DE DATOS A GOOGLE APPS SCRIPT
+    // ENVÍO DE DATOS A GOOGLE APPS SCRIPT (ENTREGA DE HABITACIÓN)
     // =========================================================================
     async function submitForm() {
+      document.getElementById("loading-title").textContent = "Registrando entrega...";
+      document.getElementById("loading-subtitle").textContent =
+        "Subiendo foto del documento, guardando en la planilla y enviando correos. No cierres esta ventana.";
       showScreen("loading");
 
       const payload = {
@@ -876,16 +1593,17 @@
         nombreCompleto: formData.nombreCompleto.trim(),
         numeroDocumento: formData.numeroDocumento.trim(),
         nacionalidadOtro: formData.nacionalidadOtro.trim(),
-        telefono: formData.telefono.trim(),
+        telefono: formData.telefono.replace(/\D/g, ""),
         correo: formData.correo.trim(),
+        cuotasGarantia: formData.cuotasGarantia.trim(),
         emergenciaNombre: formData.emergenciaNombre.trim(),
-        emergenciaTelefono: formData.emergenciaTelefono.trim(),
+        emergenciaTelefono: formData.emergenciaTelefono.replace(/\D/g, ""),
         emergenciaNacionalidad: formData.emergenciaNacionalidad.trim(),
-        emergenciaParentesco: formData.emergenciaParentesco.trim()
+        emergenciaParentesco: formData.emergenciaParentesco.trim(),
+        comentarios: formData.comentarios.trim()
       };
 
       try {
-        // Se usa text/plain para evitar bloqueo CORS preflight en Google Apps Script
         const response = await fetch(GOOGLE_SCRIPT_URL, {
           method: "POST",
           headers: {
@@ -901,18 +1619,27 @@
         const result = await response.json();
 
         if (result.status === "success") {
+          document.getElementById("success-title").textContent = "¡Entrega Registrada!";
+          document.getElementById("success-subtitle").textContent =
+            "Los datos, la foto y el link de bienvenida por WhatsApp quedaron guardados en la planilla.";
           document.getElementById("success-summary").innerHTML = `
             <div class="flex justify-between"><span class="text-slate-500">Casa:</span><span class="font-bold text-slate-900">${payload.casa}</span></div>
             <div class="flex justify-between"><span class="text-slate-500">Habitación:</span><span class="font-bold text-slate-900">${payload.habitacion}</span></div>
             <div class="flex justify-between"><span class="text-slate-500">Arrendatario:</span><span class="font-bold text-slate-900">${payload.nombreCompleto}</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Teléfono:</span><span class="font-bold text-slate-900">${payload.telefono}</span></div>
             <div class="flex justify-between"><span class="text-slate-500">Entregó:</span><span class="font-bold text-slate-900">${payload.trabajador}</span></div>
           `;
+          const btnAgain = document.getElementById("btn-success-again");
+          btnAgain.textContent = "Registrar otra habitación";
+          btnAgain.onclick = resetForNewRoom;
           showScreen("success");
         } else {
           throw new Error(result.message || "Error desconocido en el servidor.");
         }
       } catch (err) {
         document.getElementById("error-detail").textContent = err.message;
+        document.getElementById("btn-error-retry").onclick = submitForm;
+        document.getElementById("btn-error-back").onclick = () => showScreen("form");
         showScreen("error");
       }
     }
