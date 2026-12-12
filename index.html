@@ -16,6 +16,15 @@
     }
     input, select, textarea {
       font-size: 16px !important;
+      box-sizing: border-box;
+    }
+    input[type="date"] {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      display: block;
+      -webkit-appearance: none;
+      appearance: none;
     }
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
@@ -293,7 +302,7 @@
         </p>
       </div>
 
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm overflow-hidden">
         <label for="contract-end-date" class="block text-sm font-extrabold text-slate-900 mb-1">
           3. Fecha término de contrato (opcional)
         </label>
@@ -301,7 +310,7 @@
         <input
           id="contract-end-date"
           type="date"
-          class="w-full bg-slate-50 border border-slate-200 focus:border-slate-900 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900"
+          class="w-full max-w-full min-w-0 box-border bg-slate-50 border border-slate-200 focus:border-slate-900 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900"
         />
       </div>
 
@@ -322,285 +331,49 @@
     </footer>
   </section>
 
-  <!-- PANTALLA 3C: REGISTRAR PAGO Y GENERAR COMPROBANTES PNG -->
+  <!-- PANTALLA 3C: REGISTRAR PAGO PASO A PASO (9 PASOS) -->
   <section id="screen-payment" class="hidden flex-1 flex flex-col max-w-md mx-auto w-full">
-    <header class="sticky top-0 z-10 bg-slate-50/95 backdrop-blur-sm px-6 pt-5 pb-3 border-b border-slate-200/70 flex items-center justify-between">
-      <button type="button" onclick="showScreen('home')" class="p-1.5 -ml-1.5 text-slate-500 hover:text-slate-900 flex items-center gap-1 text-sm font-semibold">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-        </svg>
-        Inicio
-      </button>
-      <span class="text-xs font-extrabold tracking-wide uppercase text-slate-900">Registrar Pago</span>
-      <button type="button" onclick="loadPaymentData()" class="text-xs font-bold text-emerald-700 hover:underline">
-        Actualizar
-      </button>
+    <header class="sticky top-0 z-10 bg-slate-50/95 backdrop-blur-sm px-6 pt-5 pb-3 border-b border-slate-200/70">
+      <div class="flex items-center justify-between mb-2">
+        <button type="button" onclick="showScreen('home')" class="text-xs font-extrabold tracking-wide uppercase text-slate-900 flex items-center gap-1 hover:text-emerald-700">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          <span>Registrar Pago</span>
+        </button>
+        <span id="pay-step-counter" class="text-xs font-semibold text-slate-500">Paso 1 de 9</span>
+      </div>
+      <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+        <div id="pay-progress-bar" class="h-full bg-emerald-500 transition-all duration-300 rounded-full" style="width: 11%;"></div>
+      </div>
     </header>
 
-    <div class="flex-1 px-6 py-5 space-y-4 overflow-y-auto">
-      <!-- 1. Cobrador y Fecha de Pago -->
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
-        <h3 class="text-sm font-extrabold text-slate-900">1. Cobrador y Fecha de Pago</h3>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label for="pay-worker" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Cobrador</label>
-            <select id="pay-worker" class="w-full bg-slate-50 border border-slate-200 focus:border-slate-900 focus:outline-none rounded-xl px-3 py-2.5 text-sm font-bold text-slate-900">
-              <option value="">Selecciona...</option>
-              <option value="Jesuhá">Jesuhá</option>
-              <option value="Ángel">Ángel</option>
-              <option value="Nubia">Nubia</option>
-              <option value="Enrique">Enrique</option>
-              <option value="Angélica">Angélica</option>
-              <option value="Bayron">Bayron</option>
-              <option value="Mariángel">Mariángel</option>
-            </select>
-          </div>
-          <div>
-            <label for="pay-date" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Fecha de pago</label>
-            <input
-              id="pay-date"
-              type="date"
-              onchange="onPaymentDateChange()"
-              class="w-full bg-slate-50 border border-slate-200 focus:border-slate-900 focus:outline-none rounded-xl px-3 py-2.5 text-sm font-bold text-slate-900"
-            />
-          </div>
-        </div>
-      </div>
+    <div id="pay-step-container" class="flex-1 flex flex-col justify-center px-6 py-6 overflow-y-auto"></div>
 
-      <!-- 2. Selección de Arrendatario Activo -->
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <div class="flex items-center justify-between mb-2">
-          <h3 class="text-sm font-extrabold text-slate-900">2. Arrendatario Activo</h3>
-          <span id="pay-folio-badge" class="text-[11px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">Folio próx: —</span>
-        </div>
-
-        <div id="pay-loading" class="py-5 text-center text-xs font-semibold text-slate-500 flex items-center justify-center gap-2">
-          <span class="w-4 h-4 border-2 border-slate-300 border-t-emerald-500 rounded-full animate-spin"></span>
-          <span>Consultando saldos e historial en Planilla Maestra...</span>
-        </div>
-
-        <div id="pay-tenant-wrapper" class="hidden space-y-2.5">
-          <!-- Filtro rápido por Casa -->
-          <div class="flex gap-1.5 overflow-x-auto pb-1">
-            <button type="button" onclick="setPaymentHouseFilter('')" data-house="" class="pay-house-chip px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-900 text-white shrink-0">Todas</button>
-            <button type="button" onclick="setPaymentHouseFilter('Parral')" data-house="Parral" class="pay-house-chip px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 shrink-0">Parral</button>
-            <button type="button" onclick="setPaymentHouseFilter('Malebran')" data-house="Malebran" class="pay-house-chip px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 shrink-0">Malebran</button>
-            <button type="button" onclick="setPaymentHouseFilter('Hodie')" data-house="Hodie" class="pay-house-chip px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 shrink-0">Hodie</button>
-            <button type="button" onclick="setPaymentHouseFilter('Los Paltos')" data-house="Los Paltos" class="pay-house-chip px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 shrink-0">Los Paltos</button>
-          </div>
-
-          <input
-            id="pay-tenant-search"
-            type="text"
-            placeholder="Buscar por habitación (ej. P08), ID o nombre..."
-            oninput="renderPaymentTenantsDropdown()"
-            class="w-full bg-slate-50 border border-slate-200 focus:border-slate-900 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm font-medium"
-          />
-
-          <div class="relative">
-            <select
-              id="pay-tenant-select"
-              onchange="onSelectPaymentTenant(this.value)"
-              class="w-full appearance-none bg-white border-2 border-slate-200 focus:border-slate-900 focus:outline-none rounded-xl px-3.5 py-3 pr-9 text-sm font-bold text-slate-900"
-            >
-              <option value="">Selecciona un arrendatario...</option>
-            </select>
-            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-500">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-              </svg>
-            </div>
-          </div>
-
-          <!-- Ficha resumen del arrendatario seleccionado -->
-          <div id="pay-tenant-card" class="hidden bg-slate-50 border border-slate-200/90 rounded-xl p-3 text-xs space-y-1.5">
-            <div class="flex items-center justify-between">
-              <span class="font-extrabold text-slate-900 text-sm" id="pay-card-title">—</span>
-              <span class="px-2 py-0.5 rounded-md bg-slate-200 text-slate-800 font-bold" id="pay-card-contract">—</span>
-            </div>
-            <div class="grid grid-cols-2 gap-1.5 pt-1 text-slate-600">
-              <div>Arriendo base: <strong class="text-slate-900" id="pay-card-rent">$0</strong></div>
-              <div>Día pago: <strong class="text-slate-900" id="pay-card-day">—</strong></div>
-              <div class="col-span-2">Garantía: <strong class="text-slate-900" id="pay-card-deposit">$0 / $0</strong></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 3. Conceptos a Cobrar (Recibos Independientes) -->
-      <div id="pay-concepts-section" class="hidden space-y-3">
-        <!-- CONCEPTO A: ARRIENDO -->
-        <div class="bg-white border-2 border-slate-200 rounded-2xl p-4 shadow-sm space-y-3" id="box-arriendo">
-          <div class="flex items-center justify-between">
-            <label class="flex items-center gap-2.5 cursor-pointer select-none">
-              <input id="chk-arriendo" type="checkbox" checked onchange="toggleConceptBox('arriendo')" class="w-5 h-5 rounded border-slate-300 text-emerald-600 focus:ring-0" />
-              <span class="text-sm font-extrabold text-slate-900">Arriendo</span>
-            </label>
-            <span class="text-[11px] font-bold text-blue-800 bg-blue-50 px-2 py-0.5 rounded-md">Recibo Arriendo</span>
-          </div>
-
-          <div id="body-arriendo" class="space-y-3 pt-1">
-            <div id="arriendo-status-banner" class="text-xs font-semibold rounded-xl px-3 py-2"></div>
-
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label for="pay-desde" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Periodo Desde</label>
-                <input
-                  id="pay-desde"
-                  type="date"
-                  onchange="onDesdeManualChange()"
-                  class="w-full bg-slate-50 border border-slate-200 focus:border-slate-900 focus:outline-none rounded-xl px-2.5 py-2 text-xs font-bold text-slate-900"
-                />
-              </div>
-              <div>
-                <label for="pay-hasta" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Periodo Hasta</label>
-                <input
-                  id="pay-hasta"
-                  type="date"
-                  onchange="updatePaymentTotals()"
-                  class="w-full bg-slate-50 border border-slate-200 focus:border-slate-900 focus:outline-none rounded-xl px-2.5 py-2 text-xs font-bold text-slate-900"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label for="pay-monto-arriendo" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Monto Arriendo a Pagar ($ CLP)</label>
-              <div class="relative">
-                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 font-bold">$</span>
-                <input
-                  id="pay-monto-arriendo"
-                  type="text"
-                  inputmode="numeric"
-                  pattern="[0-9]*"
-                  oninput="handlePayAmountInput(this)"
-                  class="w-full bg-slate-50 border border-slate-200 focus:border-slate-900 focus:outline-none rounded-xl pl-8 pr-3.5 py-2.5 text-base font-extrabold text-slate-900"
-                />
-              </div>
-              <p id="arriendo-partial-note" class="hidden text-xs font-bold text-amber-700 mt-1.5"></p>
-            </div>
-          </div>
-        </div>
-
-        <!-- CONCEPTO B: MULTA POR ATRASO -->
-        <div class="bg-white border-2 border-slate-200 rounded-2xl p-4 shadow-sm space-y-2.5" id="box-multa">
-          <div class="flex items-center justify-between">
-            <label class="flex items-center gap-2.5 cursor-pointer select-none">
-              <input id="chk-multa" type="checkbox" onchange="toggleConceptBox('multa')" class="w-5 h-5 rounded border-slate-300 text-red-600 focus:ring-0" />
-              <span class="text-sm font-extrabold text-slate-900">Multa por atraso</span>
-            </label>
-            <span class="text-[11px] font-bold text-red-800 bg-red-50 px-2 py-0.5 rounded-md">Recibo Independiente</span>
-          </div>
-
-          <p id="multa-calc-info" class="text-xs text-slate-500">Sin días de atraso respecto al inicio del periodo.</p>
-
-          <div id="body-multa" class="hidden pt-1">
-            <label for="pay-monto-multa" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Monto Multa ($300 CLP / día)</label>
-            <div class="relative">
-              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 font-bold">$</span>
-              <input
-                id="pay-monto-multa"
-                type="text"
-                inputmode="numeric"
-                pattern="[0-9]*"
-                oninput="handlePayAmountInput(this)"
-                class="w-full bg-slate-50 border border-slate-200 focus:border-slate-900 focus:outline-none rounded-xl pl-8 pr-3.5 py-2.5 text-base font-extrabold text-red-700"
-              />
-            </div>
-          </div>
-        </div>
-
-        <!-- CONCEPTO C: GARANTÍA -->
-        <div class="bg-white border-2 border-slate-200 rounded-2xl p-4 shadow-sm space-y-2.5" id="box-garantia">
-          <div class="flex items-center justify-between">
-            <label class="flex items-center gap-2.5 cursor-pointer select-none">
-              <input id="chk-garantia" type="checkbox" onchange="toggleConceptBox('garantia')" class="w-5 h-5 rounded border-slate-300 text-amber-600 focus:ring-0" />
-              <span class="text-sm font-extrabold text-slate-900">Abono Garantía</span>
-            </label>
-            <span class="text-[11px] font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md">Recibo Independiente</span>
-          </div>
-
-          <p id="garantia-calc-info" class="text-xs text-slate-500">Saldo pendiente de garantía: $0</p>
-
-          <div id="body-garantia" class="hidden pt-1">
-            <label for="pay-monto-garantia" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Monto Abono Garantía ($ CLP)</label>
-            <div class="relative">
-              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 font-bold">$</span>
-              <input
-                id="pay-monto-garantia"
-                type="text"
-                inputmode="numeric"
-                pattern="[0-9]*"
-                oninput="handlePayAmountInput(this)"
-                class="w-full bg-slate-50 border border-slate-200 focus:border-slate-900 focus:outline-none rounded-xl pl-8 pr-3.5 py-2.5 text-base font-extrabold text-amber-800"
-              />
-            </div>
-          </div>
-        </div>
-
-        <!-- 4. Medio de Pago y Observación Adicional -->
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
-          <h3 class="text-sm font-extrabold text-slate-900">3. Medio de Pago y Observaciones</h3>
-          <div class="grid grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              id="btn-medio-transferencia"
-              onclick="selectMedioPago('Transferencia')"
-              class="py-3 px-3 rounded-xl border-2 border-slate-900 bg-slate-900 text-white font-bold text-sm transition-all"
-            >
-              Transferencia
-            </button>
-            <button
-              type="button"
-              id="btn-medio-efectivo"
-              onclick="selectMedioPago('Efectivo')"
-              class="py-3 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-800 font-bold text-sm transition-all"
-            >
-              Efectivo
-            </button>
-          </div>
-
-          <div>
-            <label for="pay-extra-note" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Observación adicional (opcional)</label>
-            <input
-              id="pay-extra-note"
-              type="text"
-              placeholder="Ej: Comprobante banco estado, acuerdo especial..."
-              class="w-full bg-slate-50 border border-slate-200 focus:border-slate-900 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm font-medium"
-            />
-          </div>
-        </div>
-
-        <!-- Resumen Total -->
-        <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-md space-y-1.5">
-          <div class="flex items-center justify-between text-xs text-slate-300">
-            <span>Comprobantes PNG a generar:</span>
-            <span id="pay-receipts-count" class="font-bold text-emerald-400">1 recibo</span>
-          </div>
-          <div class="flex items-center justify-between text-lg font-extrabold pt-1 border-t border-slate-700/80">
-            <span>Total a registrar:</span>
-            <span id="pay-total-amount" class="text-emerald-400">$0</span>
-          </div>
-        </div>
-      </div>
-
-      <p id="payment-error" class="hidden text-red-600 text-xs font-bold bg-red-50 border border-red-200 rounded-xl p-3"></p>
-    </div>
-
-    <footer class="sticky bottom-0 bg-slate-50/95 backdrop-blur-sm px-6 py-4 border-t border-slate-200/70">
+    <footer class="sticky bottom-0 bg-slate-50/95 backdrop-blur-sm px-6 py-4 border-t border-slate-200/70 flex gap-3">
       <button
+        id="btn-pay-prev"
         type="button"
-        onclick="submitPaymentRegistration()"
-        class="w-full py-4 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base shadow-md active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+        onclick="prevPayStep()"
+        class="w-1/3 py-4 px-4 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-base active:scale-[0.98] transition-all"
       >
-        <span>Generar PNG y Registrar Pago</span>
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        Anterior
+      </button>
+      <button
+        id="btn-pay-next"
+        type="button"
+        onclick="nextPayStep()"
+        class="flex-1 py-4 px-6 rounded-2xl bg-slate-900 text-white font-bold text-base shadow-md shadow-slate-900/15 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+      >
+        <span id="btn-pay-next-text">Siguiente</span>
+        <svg id="btn-pay-next-icon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
         </svg>
       </button>
     </footer>
   </section>
 
-  <!-- PANTALLA 3D: ÉXITO DE PAGO Y COMPARTIR RECIBOS PNG POR WHATSAPP -->
+  <!-- PANTALLA 3D: ÉXITO DE PAGO REGISTRADO -->
   <section id="screen-payment-success" class="hidden flex-1 flex flex-col max-w-md mx-auto w-full">
     <header class="sticky top-0 z-10 bg-slate-50/95 backdrop-blur-sm px-6 pt-5 pb-3 border-b border-slate-200/70 flex items-center justify-between">
       <span class="text-xs font-extrabold tracking-wide uppercase text-emerald-700">Pago Registrado</span>
@@ -617,9 +390,9 @@
           </svg>
         </div>
         <div>
-          <h2 class="text-base font-extrabold text-emerald-950">¡Comprobantes respaldados!</h2>
-          <p class="text-xs text-emerald-800 mt-0.5">
-            Los PNG quedaron guardados en Drive y registrados en la hoja Ingresos. Compártelos ahora por WhatsApp:
+          <h2 class="text-base font-extrabold text-emerald-950">¡Pago registrado y notificado!</h2>
+          <p class="text-xs text-emerald-800 mt-0.5 leading-relaxed">
+            Los comprobantes PNG quedaron guardados en la Planilla Maestra y se envió una notificación con las imágenes al correo de administración para su envío.
           </p>
         </div>
       </div>
@@ -728,6 +501,18 @@
     const ACCESS_PIN = "2512";
     const MULTA_DIARIA_CLP = 300;
 
+    const TRABAJADORES_LISTA = ["Jesuhá", "Ángel", "Nubia", "Enrique", "Angélica", "Bayron", "Mariángel"];
+    const CASAS_LISTA = ["Parral", "Malebran", "Hodie", "Los Paltos"];
+    const MEDIOS_PAGO_LISTA = [
+      "Efectivo",
+      "Coopeuch",
+      "Banco Estado - Cuenta rut",
+      "Banco Estado - Cuenta Vista",
+      "Coopeuch - Malebrán",
+      "Los Paltos - Falabella",
+      "Los Paltos - Efectivo"
+    ];
+
     const HABITACIONES_POR_CASA = {
       "Parral": [
         "P01", "P02", "P03", "P04", "P05", "P06", "P07", "P08", "P09", "P10",
@@ -747,15 +532,38 @@
     let scannedContractPages = [];
     let directPdfBase64 = "";
 
-    // Estado del módulo Registrar Pago
+    // Estado del módulo Registrar Pago (Paso a paso)
     let paymentTenantsList = [];
     let paymentIngresosHistory = [];
     let paymentLastReceiptNum = 0;
-    let paymentHouseFilter = "";
-    let selectedPaymentTenant = null;
-    let selectedMedioPago = "Transferencia";
-    let currentRentCalculation = null;
+    let paymentDataLoaded = false;
+    let paymentDataLoading = false;
+    let paymentDataError = "";
+    let payStepIdx = 0;
     let generatedReceiptsCache = [];
+
+    let payState = {
+      cobrador: "",
+      fechaPago: "",
+      casa: "",
+      idArrendatario: "",
+      tenantSearch: "",
+      incluirArriendo: true,
+      desde: "",
+      hasta: "",
+      montoArriendo: "",
+      incluirGarantia: false,
+      montoGarantia: "",
+      incluirMulta: false,
+      montoMulta: "",
+      medioPago: "",
+      observaciones: "",
+      rentCalc: null,
+      garantiaSaldo: 0,
+      garantiaCuotaSugerida: 0,
+      multaDiasAtraso: 0,
+      multaMontoSugerido: 0
+    };
 
     const initialFormData = {
       trabajador: "",
@@ -785,8 +593,8 @@
     let formData = { ...initialFormData };
 
     const steps = [
-      { id: 1, key: "trabajador", label: "Trabajador que entrega", subtitle: "Selecciona tu nombre de la lista", type: "select", required: true, options: ["Jesuhá", "Ángel", "Nubia", "Enrique", "Angélica", "Bayron", "Mariángel"] },
-      { id: 2, key: "casa", label: "Casa", subtitle: "Selecciona la propiedad donde se entrega la habitación", type: "buttons", required: true, options: ["Parral", "Malebran", "Hodie", "Los Paltos"] },
+      { id: 1, key: "trabajador", label: "Trabajador que entrega", subtitle: "Selecciona tu nombre de la lista", type: "select", required: true, options: TRABAJADORES_LISTA },
+      { id: 2, key: "casa", label: "Casa", subtitle: "Selecciona la propiedad donde se entrega la habitación", type: "buttons", required: true, options: CASAS_LISTA },
       { id: 3, key: "habitacion", label: "Número de habitación", getSubtitle: () => `Selecciona la habitación correspondiente a Casa ${formData.casa || ""}`, type: "select", required: true, getOptions: () => HABITACIONES_POR_CASA[formData.casa] || [] },
       { id: 4, key: "nombreCompleto", label: "Nombre completo del arrendatario", subtitle: "Nombres y apellidos tal como aparecen en su documento", type: "text", placeholder: "Ej: Juan Pérez González", required: true },
       { id: 5, key: "fechaNacimiento", label: "Fecha de nacimiento", subtitle: "Selecciona la fecha de nacimiento del arrendatario", type: "date", required: true },
@@ -1188,34 +996,37 @@
     }
 
     /* =====================================================================
-       MÓDULO: REGISTRAR PAGO Y GENERADOR PNG EN CANVAS ("NUESTRO SITIO")
+       MÓDULO: REGISTRAR PAGO PASO A PASO (9 PASOS)
        ===================================================================== */
+    const PAY_STEPS = [
+      { key: "cobrador", title: "¿Quién cobra el pago?", subtitle: "Selecciona el trabajador que recibe el dinero" },
+      { key: "fechaPago", title: "Fecha del pago", subtitle: "Confirma la fecha en que se realiza el abono" },
+      { key: "casa", title: "Casa", subtitle: "Selecciona la propiedad del arrendatario" },
+      { key: "arrendatario", title: "Arrendatario", subtitle: "Selecciona la habitación o persona que paga" },
+      { key: "arriendo", title: "Arriendo", subtitle: "Verifica el periodo y monto de arriendo" },
+      { key: "garantia", title: "Garantía", subtitle: "Indica si abona garantía en este pago" },
+      { key: "multa", title: "Multa por atraso", subtitle: "Revisa si corresponde cobrar multa ($300/día)" },
+      { key: "medioPago", title: "Medio de pago", subtitle: "Selecciona la cuenta o forma en que pagó" },
+      { key: "observaciones", title: "Observaciones y Resumen", subtitle: "Agrega una nota opcional y confirma el registro" }
+    ];
+
     function getTodayISO() {
       const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, "0");
-      const d = String(now.getDate()).padStart(2, "0");
-      return `${y}-${m}-${d}`;
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
     }
 
     function parseLocalDate(isoStr) {
       if (!isoStr || typeof isoStr !== "string") return null;
-      const clean = isoStr.trim().slice(0, 10);
-      const parts = clean.split("-");
+      const parts = isoStr.trim().slice(0, 10).split("-");
       if (parts.length !== 3) return null;
-      const y = Number(parts[0]);
-      const m = Number(parts[1]);
-      const d = Number(parts[2]);
+      const y = Number(parts[0]), m = Number(parts[1]), d = Number(parts[2]);
       if (!y || !m || !d) return null;
       return new Date(y, m - 1, d, 12, 0, 0);
     }
 
     function formatDateISO(dateObj) {
       if (!dateObj || isNaN(dateObj.getTime())) return "";
-      const y = dateObj.getFullYear();
-      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
-      const d = String(dateObj.getDate()).padStart(2, "0");
-      return `${y}-${m}-${d}`;
+      return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, "0")}-${String(dateObj.getDate()).padStart(2, "0")}`;
     }
 
     function formatDateDisplay(isoStr) {
@@ -1239,7 +1050,6 @@
         d.setDate(d.getDate() + 6);
         return formatDateISO(d);
       }
-      // Mensual: +1 mes menos 1 día
       const origYear = d.getFullYear();
       const origMonth = d.getMonth();
       const origDay = d.getDate();
@@ -1257,8 +1067,7 @@
       const d1 = parseLocalDate(laterISO);
       const d2 = parseLocalDate(earlierISO);
       if (!d1 || !d2) return 0;
-      const msPerDay = 1000 * 60 * 60 * 24;
-      return Math.round((d1.getTime() - d2.getTime()) / msPerDay);
+      return Math.round((d1.getTime() - d2.getTime()) / (1000 * 60 * 60 * 24));
     }
 
     function formatearMiles(num) {
@@ -1266,27 +1075,39 @@
     }
 
     function openPaymentScreen() {
-      selectedPaymentTenant = null;
-      currentRentCalculation = null;
-      paymentHouseFilter = "";
-      document.getElementById("pay-date").value = getTodayISO();
-      document.getElementById("pay-tenant-search").value = "";
-      document.getElementById("pay-extra-note").value = "";
-      document.getElementById("pay-tenant-card").classList.add("hidden");
-      document.getElementById("pay-concepts-section").classList.add("hidden");
-      selectMedioPago("Transferencia");
-      updateHouseFilterUI();
-      hidePaymentError();
+      payStepIdx = 0;
+      payState = {
+        cobrador: "",
+        fechaPago: getTodayISO(),
+        casa: "",
+        idArrendatario: "",
+        tenantSearch: "",
+        incluirArriendo: true,
+        desde: "",
+        hasta: "",
+        montoArriendo: "",
+        incluirGarantia: false,
+        montoGarantia: "",
+        incluirMulta: false,
+        montoMulta: "",
+        medioPago: "",
+        observaciones: "",
+        rentCalc: null,
+        garantiaSaldo: 0,
+        garantiaCuotaSugerida: 0,
+        multaDiasAtraso: 0,
+        multaMontoSugerido: 0
+      };
+      renderPayStep();
       showScreen("payment");
-      loadPaymentData();
+      loadPaymentData(false);
     }
 
-    async function loadPaymentData() {
-      const loadingEl = document.getElementById("pay-loading");
-      const wrapperEl = document.getElementById("pay-tenant-wrapper");
-      loadingEl.classList.remove("hidden");
-      wrapperEl.classList.add("hidden");
-      hidePaymentError();
+    async function loadPaymentData(forceRefresh = true) {
+      if (paymentDataLoading && !forceRefresh) return;
+      paymentDataLoading = true;
+      paymentDataError = "";
+      if (PAY_STEPS[payStepIdx].key === "arrendatario") renderPayStep();
 
       try {
         const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=getDatosPagos`);
@@ -1296,56 +1117,12 @@
         paymentTenantsList = json.arrendatarios || [];
         paymentIngresosHistory = json.ingresosArriendo || [];
         paymentLastReceiptNum = Number(json.ultimoNumRecibo) || 0;
-
-        document.getElementById("pay-folio-badge").textContent = `Folio próx: #${paymentLastReceiptNum + 1}`;
-        loadingEl.classList.add("hidden");
-        wrapperEl.classList.remove("hidden");
-        renderPaymentTenantsDropdown();
+        paymentDataLoaded = true;
       } catch (err) {
-        loadingEl.classList.add("hidden");
-        showPaymentError("Error al cargar datos de pagos: " + err.message);
-      }
-    }
-
-    function setPaymentHouseFilter(house) {
-      paymentHouseFilter = house;
-      updateHouseFilterUI();
-      renderPaymentTenantsDropdown();
-    }
-
-    function updateHouseFilterUI() {
-      document.querySelectorAll(".pay-house-chip").forEach(btn => {
-        const isSelected = btn.getAttribute("data-house") === paymentHouseFilter;
-        if (isSelected) {
-          btn.classList.add("bg-slate-900", "text-white");
-          btn.classList.remove("bg-slate-100", "text-slate-700");
-        } else {
-          btn.classList.remove("bg-slate-900", "text-white");
-          btn.classList.add("bg-slate-100", "text-slate-700");
-        }
-      });
-    }
-
-    function renderPaymentTenantsDropdown() {
-      const selectEl = document.getElementById("pay-tenant-select");
-      const query = (document.getElementById("pay-tenant-search").value || "").trim().toLowerCase();
-      const prevVal = selectEl.value;
-
-      const filtered = paymentTenantsList.filter(t => {
-        if (paymentHouseFilter && t.casa !== paymentHouseFilter) return false;
-        if (!query) return true;
-        const searchable = `${t.id} ${t.nombre} ${t.casa} ${t.habitacion}`.toLowerCase();
-        return searchable.includes(query);
-      });
-
-      const optionsHtml = filtered.map(t => {
-        const ubic = [t.habitacion, t.casa].filter(Boolean).join(" - ");
-        return `<option value="${t.id}" ${prevVal === t.id ? "selected" : ""}>${ubic} | ${t.nombre} (${t.id})</option>`;
-      }).join("");
-
-      selectEl.innerHTML = `<option value="">Selecciona arrendatario (${filtered.length})...</option>${optionsHtml}`;
-      if (prevVal && !filtered.some(t => t.id === prevVal)) {
-        onSelectPaymentTenant("");
+        paymentDataError = "Error al cargar arrendatarios: " + err.message;
+      } finally {
+        paymentDataLoading = false;
+        if (PAY_STEPS[payStepIdx].key === "arrendatario") renderPayStep();
       }
     }
 
@@ -1360,7 +1137,7 @@
         });
 
       if (historial.length === 0) {
-        const hoy = parseLocalDate(document.getElementById("pay-date").value || getTodayISO()) || new Date();
+        const hoy = parseLocalDate(payState.fechaPago || getTodayISO()) || new Date();
         const diaPago = Math.min(31, Math.max(1, Number(tenant.diaPago) || hoy.getDate()));
         const daysInMonth = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate();
         const desdeObj = new Date(hoy.getFullYear(), hoy.getMonth(), Math.min(diaPago, daysInMonth), 12, 0, 0);
@@ -1413,275 +1190,658 @@
       };
     }
 
-    function onSelectPaymentTenant(id) {
-      hidePaymentError();
-      const cardEl = document.getElementById("pay-tenant-card");
-      const conceptsEl = document.getElementById("pay-concepts-section");
-
-      if (!id) {
-        selectedPaymentTenant = null;
-        currentRentCalculation = null;
-        cardEl.classList.add("hidden");
-        conceptsEl.classList.add("hidden");
-        return;
-      }
-
-      const tenant = paymentTenantsList.find(t => t.id === id);
-      if (!tenant) return;
-      selectedPaymentTenant = tenant;
-
-      const valorArriendo = Number(tenant.valorArriendo) || 0;
-      const garantiaPagada = Number(tenant.garantiaPagada) || 0;
-      const valorGarantia = Number(tenant.valorGarantia) || 0;
-      const cuotasPactadas = Math.max(1, Number(tenant.cuotasPactadas) || 1);
-
-      document.getElementById("pay-card-title").textContent = `${tenant.habitacion} (${tenant.casa}) — ${tenant.nombre}`;
-      document.getElementById("pay-card-contract").textContent = tenant.tipoContrato || "Mensual";
-      document.getElementById("pay-card-rent").textContent = `$${formatearMiles(valorArriendo)}`;
-      document.getElementById("pay-card-day").textContent = `Día ${tenant.diaPago || "—"}`;
-      document.getElementById("pay-card-deposit").textContent = `$${formatearMiles(garantiaPagada)} / $${formatearMiles(valorGarantia)} (${cuotasPactadas} cuota${cuotasPactadas > 1 ? "s" : ""})`;
-
-      cardEl.classList.remove("hidden");
-      conceptsEl.classList.remove("hidden");
-
-      // Calcular Arriendo
+    function prepararConceptosParaArrendatario(tenant) {
       const calc = calcularEstadoArriendo(tenant);
-      currentRentCalculation = calc;
+      payState.rentCalc = calc;
+      payState.incluirArriendo = true;
+      payState.desde = calc.desde;
+      payState.hasta = calc.hasta;
+      payState.montoArriendo = String(calc.montoSugerido);
 
-      document.getElementById("chk-arriendo").checked = true;
-      toggleConceptBox("arriendo", true);
-      document.getElementById("pay-desde").value = calc.desde;
-      document.getElementById("pay-hasta").value = calc.hasta;
-      document.getElementById("pay-monto-arriendo").value = String(calc.montoSugerido);
+      const valorGarantia = Number(tenant.valorGarantia) || 0;
+      const garantiaPagada = Number(tenant.garantiaPagada) || 0;
+      const cuotasPactadas = Math.max(1, Number(tenant.cuotasPactadas) || 1);
+      const saldoGar = Math.max(0, valorGarantia - garantiaPagada);
+      const cuotaSug = saldoGar > 0 ? Math.min(saldoGar, Math.round(valorGarantia / cuotasPactadas)) : 0;
 
-      const bannerEl = document.getElementById("arriendo-status-banner");
-      if (calc.esAbonoPendiente) {
-        bannerEl.className = "text-xs font-bold rounded-xl px-3 py-2 bg-amber-50 border border-amber-200 text-amber-900";
-        bannerEl.textContent = `Periodo abierto con abono previo de $${formatearMiles(calc.abonoPrevioTotal)} (Valor total: $${formatearMiles(calc.valorArriendo)}). Saldo sugerido: $${formatearMiles(calc.montoSugerido)}.`;
-      } else if (calc.sinHistorialPrevio) {
-        bannerEl.className = "text-xs font-semibold rounded-xl px-3 py-2 bg-blue-50 border border-blue-200 text-blue-900";
-        bannerEl.textContent = `Primer registro de arriendo. Periodo inicial sugerido según día de pago ${tenant.diaPago || ""}.`;
+      payState.garantiaSaldo = saldoGar;
+      payState.garantiaCuotaSugerida = cuotaSug;
+      payState.incluirGarantia = saldoGar > 0;
+      payState.montoGarantia = saldoGar > 0 ? String(cuotaSug) : "0";
+
+      recalcularMultaEnEstado();
+    }
+
+    function recalcularMultaEnEstado() {
+      const diasAtraso = Math.max(0, diffDaysISO(payState.fechaPago, payState.desde));
+      const montoSug = diasAtraso * MULTA_DIARIA_CLP;
+      payState.multaDiasAtraso = diasAtraso;
+      payState.multaMontoSugerido = montoSug;
+      payState.incluirMulta = diasAtraso > 0;
+      payState.montoMulta = diasAtraso > 0 ? String(montoSug) : "0";
+    }
+
+    function getSelectedPayTenant() {
+      if (!payState.idArrendatario) return null;
+      return paymentTenantsList.find(t => t.id === payState.idArrendatario) || null;
+    }
+
+    function renderPayStep() {
+      const step = PAY_STEPS[payStepIdx];
+      const totalSteps = PAY_STEPS.length;
+      const container = document.getElementById("pay-step-container");
+
+      document.getElementById("pay-step-counter").textContent = `Paso ${payStepIdx + 1} de ${totalSteps}`;
+      document.getElementById("pay-progress-bar").style.width = `${Math.round(((payStepIdx + 1) / totalSteps) * 100)}%`;
+      document.getElementById("btn-pay-prev").style.visibility = payStepIdx === 0 ? "hidden" : "visible";
+
+      const btnNext = document.getElementById("btn-pay-next");
+      const btnNextText = document.getElementById("btn-pay-next-text");
+      const btnNextIcon = document.getElementById("btn-pay-next-icon");
+
+      if (payStepIdx === totalSteps - 1) {
+        btnNextText.textContent = "Registrar Pago";
+        btnNext.classList.remove("bg-slate-900");
+        btnNext.classList.add("bg-emerald-600", "hover:bg-emerald-700");
+        btnNextIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />`;
       } else {
-        bannerEl.className = "text-xs font-semibold rounded-xl px-3 py-2 bg-emerald-50 border border-emerald-200 text-emerald-900";
-        bannerEl.textContent = `Periodo anterior completado. Siguiente periodo calculado automáticamente.`;
+        btnNextText.textContent = "Siguiente";
+        btnNext.classList.add("bg-slate-900");
+        btnNext.classList.remove("bg-emerald-600", "hover:bg-emerald-700");
+        btnNextIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />`;
       }
 
-      // Calcular Garantía
-      const saldoGarantia = Math.max(0, valorGarantia - garantiaPagada);
-      const cuotaSugerida = saldoGarantia > 0 ? Math.min(saldoGarantia, Math.round(valorGarantia / cuotasPactadas)) : 0;
-      const chkGarantia = document.getElementById("chk-garantia");
-      const infoGarantia = document.getElementById("garantia-calc-info");
+      let bodyHtml = "";
 
-      if (saldoGarantia > 0) {
-        chkGarantia.checked = true;
-        toggleConceptBox("garantia", true);
-        document.getElementById("pay-monto-garantia").value = String(cuotaSugerida);
-        infoGarantia.innerHTML = `Saldo pendiente: <strong class="text-slate-800">$${formatearMiles(saldoGarantia)}</strong> • Cuota sugerida (${cuotasPactadas} pactadas): <strong class="text-amber-800">$${formatearMiles(cuotaSugerida)}</strong>`;
-      } else {
-        chkGarantia.checked = false;
-        toggleConceptBox("garantia", false);
-        document.getElementById("pay-monto-garantia").value = "0";
-        infoGarantia.textContent = valorGarantia > 0 ? "Garantía pagada al 100%." : "Sin garantía pactada.";
+      // PASO 1: QUIÉN COBRA
+      if (step.key === "cobrador") {
+        bodyHtml = `<div class="space-y-2.5">` + TRABAJADORES_LISTA.map(trab => {
+          const active = payState.cobrador === trab;
+          const cls = active
+            ? "border-slate-900 bg-slate-900 text-white shadow-md"
+            : "border-slate-200 bg-white text-slate-800 hover:border-slate-300";
+          return `
+            <button type="button" onclick="selectPayOption('cobrador', '${trab}')" class="w-full p-4 rounded-2xl border-2 font-bold text-base flex items-center justify-between transition-all active:scale-[0.98] ${cls}">
+              <span>${trab}</span>
+              ${active ? `<span class="text-emerald-400 text-sm font-extrabold">✓</span>` : ""}
+            </button>
+          `;
+        }).join("") + `</div>`;
       }
 
-      recalcularMultaAutomatica();
-      updatePaymentTotals();
-    }
+      // PASO 2: FECHA
+      else if (step.key === "fechaPago") {
+        const hoy = getTodayISO();
+        const ayer = addDaysISO(hoy, -1);
+        bodyHtml = `
+          <div class="space-y-4">
+            <div class="bg-white border-2 border-slate-200 rounded-2xl p-4 shadow-sm overflow-hidden">
+              <label for="pay-step-date" class="block text-xs font-bold uppercase text-slate-500 mb-2">Fecha de recepción del pago</label>
+              <input
+                id="pay-step-date"
+                type="date"
+                value="${payState.fechaPago}"
+                onchange="onPayStepDateChange(this.value)"
+                class="w-full max-w-full min-w-0 box-border bg-slate-50 border-2 border-slate-200 focus:border-slate-900 focus:outline-none rounded-xl px-4 py-3.5 text-lg font-bold text-slate-900"
+              />
+            </div>
 
-    function onPaymentDateChange() {
-      if (!selectedPaymentTenant) return;
-      recalcularMultaAutomatica();
-      updatePaymentTotals();
-    }
-
-    function onDesdeManualChange() {
-      if (!selectedPaymentTenant) return;
-      const nuevoDesde = document.getElementById("pay-desde").value;
-      if (nuevoDesde) {
-        document.getElementById("pay-hasta").value = calcHastaPorContrato(nuevoDesde, selectedPaymentTenant.tipoContrato || "Mensual");
-      }
-      recalcularMultaAutomatica();
-      updatePaymentTotals();
-    }
-
-    function recalcularMultaAutomatica() {
-      const fechaPagoISO = document.getElementById("pay-date").value;
-      const desdeISO = document.getElementById("pay-desde").value;
-      const diasAtraso = Math.max(0, diffDaysISO(fechaPagoISO, desdeISO));
-      const montoMultaSugerido = diasAtraso * MULTA_DIARIA_CLP;
-
-      const chkMulta = document.getElementById("chk-multa");
-      const infoMulta = document.getElementById("multa-calc-info");
-
-      if (diasAtraso > 0) {
-        chkMulta.checked = true;
-        toggleConceptBox("multa", true);
-        document.getElementById("pay-monto-multa").value = String(montoMultaSugerido);
-        infoMulta.innerHTML = `<span class="text-red-700 font-bold">${diasAtraso} día${diasAtraso === 1 ? "" : "s"} de atraso</span> (desde ${formatDateDisplay(desdeISO)}) × $${MULTA_DIARIA_CLP} = <strong class="text-red-800">$${formatearMiles(montoMultaSugerido)}</strong>`;
-      } else {
-        chkMulta.checked = false;
-        toggleConceptBox("multa", false);
-        document.getElementById("pay-monto-multa").value = "0";
-        infoMulta.textContent = "Sin días de atraso respecto al inicio del periodo.";
-      }
-    }
-
-    function toggleConceptBox(concepto, forceState) {
-      const chk = document.getElementById(`chk-${concepto}`);
-      const body = document.getElementById(`body-${concepto}`);
-      const isChecked = typeof forceState === "boolean" ? forceState : chk.checked;
-      chk.checked = isChecked;
-      if (isChecked) {
-        body.classList.remove("hidden");
-      } else {
-        body.classList.add("hidden");
-      }
-      updatePaymentTotals();
-    }
-
-    function handlePayAmountInput(inputEl) {
-      inputEl.value = inputEl.value.replace(/\D/g, "");
-      updatePaymentTotals();
-    }
-
-    function selectMedioPago(medio) {
-      selectedMedioPago = medio;
-      const btnTransf = document.getElementById("btn-medio-transferencia");
-      const btnEfec = document.getElementById("btn-medio-efectivo");
-
-      if (medio === "Transferencia") {
-        btnTransf.className = "py-3 px-3 rounded-xl border-2 border-slate-900 bg-slate-900 text-white font-bold text-sm transition-all";
-        btnEfec.className = "py-3 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-800 font-bold text-sm transition-all";
-      } else {
-        btnEfec.className = "py-3 px-3 rounded-xl border-2 border-slate-900 bg-slate-900 text-white font-bold text-sm transition-all";
-        btnTransf.className = "py-3 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-800 font-bold text-sm transition-all";
-      }
-    }
-
-    function updatePaymentTotals() {
-      let total = 0;
-      let count = 0;
-
-      const useArriendo = document.getElementById("chk-arriendo").checked;
-      const montoArriendo = useArriendo ? (Number(document.getElementById("pay-monto-arriendo").value) || 0) : 0;
-      if (useArriendo && montoArriendo > 0) {
-        total += montoArriendo;
-        count++;
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" onclick="onPayStepDateChange('${hoy}'); renderPayStep();" class="py-3 px-4 rounded-xl border-2 ${payState.fechaPago === hoy ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-700"} font-bold text-sm">
+                Hoy (${formatDateDisplay(hoy)})
+              </button>
+              <button type="button" onclick="onPayStepDateChange('${ayer}'); renderPayStep();" class="py-3 px-4 rounded-xl border-2 ${payState.fechaPago === ayer ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-700"} font-bold text-sm">
+                Ayer (${formatDateDisplay(ayer)})
+              </button>
+            </div>
+          </div>
+        `;
       }
 
-      const partialNoteEl = document.getElementById("arriendo-partial-note");
-      if (useArriendo && currentRentCalculation && montoArriendo > 0) {
-        const saldoObjetivo = currentRentCalculation.montoSugerido;
-        if (montoArriendo < saldoObjetivo) {
-          const faltante = saldoObjetivo - montoArriendo;
-          partialNoteEl.textContent = `Abono parcial: quedará un saldo pendiente de $${formatearMiles(faltante)} para este periodo.`;
-          partialNoteEl.classList.remove("hidden");
+      // PASO 3: CASA
+      else if (step.key === "casa") {
+        bodyHtml = `<div class="space-y-3">` + CASAS_LISTA.map(casa => {
+          const active = payState.casa === casa;
+          const cls = active
+            ? "border-slate-900 bg-slate-900 text-white shadow-md"
+            : "border-slate-200 bg-white text-slate-800 hover:border-slate-300";
+          return `
+            <button type="button" onclick="selectPayHouse('${casa}')" class="w-full p-4 rounded-2xl border-2 font-bold text-lg flex items-center justify-between transition-all active:scale-[0.98] ${cls}">
+              <span>${casa}</span>
+              ${active ? `<span class="text-emerald-400 text-sm font-extrabold">✓</span>` : ""}
+            </button>
+          `;
+        }).join("") + `</div>`;
+      }
+
+      // PASO 4: ARRENDATARIO
+      else if (step.key === "arrendatario") {
+        if (paymentDataLoading && !paymentDataLoaded) {
+          bodyHtml = `
+            <div class="py-10 text-center space-y-3 bg-white border border-slate-200 rounded-2xl p-6">
+              <div class="w-10 h-10 border-4 border-slate-200 border-t-emerald-500 rounded-full animate-spin mx-auto"></div>
+              <p class="text-sm font-bold text-slate-700">Cargando arrendatarios de ${payState.casa}...</p>
+            </div>
+          `;
+        } else if (paymentDataError && !paymentDataLoaded) {
+          bodyHtml = `
+            <div class="bg-red-50 border border-red-200 rounded-2xl p-4 space-y-3 text-center">
+              <p class="text-xs font-bold text-red-700">${paymentDataError}</p>
+              <button type="button" onclick="loadPaymentData(true)" class="py-2.5 px-4 bg-slate-900 text-white text-xs font-bold rounded-xl">
+                Reintentar carga
+              </button>
+            </div>
+          `;
         } else {
-          partialNoteEl.classList.add("hidden");
+          const query = (payState.tenantSearch || "").trim().toLowerCase();
+          const filtrados = paymentTenantsList.filter(t => {
+            if (payState.casa && t.casa !== payState.casa) return false;
+            if (!query) return true;
+            return `${t.id} ${t.nombre} ${t.habitacion}`.toLowerCase().includes(query);
+          });
+
+          const optionsHtml = filtrados.map(t => {
+            const sel = payState.idArrendatario === t.id ? "selected" : "";
+            return `<option value="${t.id}" ${sel}>${t.habitacion} — ${t.nombre} (${t.id})</option>`;
+          }).join("");
+
+          const tenant = getSelectedPayTenant();
+          const cardHtml = tenant ? `
+            <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 text-xs space-y-1.5 mt-3">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-slate-900 text-sm">${tenant.habitacion} • ${tenant.nombre}</span>
+                <span class="px-2 py-0.5 rounded-md bg-slate-900 text-white font-bold">${tenant.tipoContrato || "Mensual"}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5 pt-1 text-slate-700">
+                <div>Arriendo: <strong class="text-slate-900">$${formatearMiles(tenant.valorArriendo)}</strong></div>
+                <div>Día pago: <strong class="text-slate-900">Día ${tenant.diaPago || "—"}</strong></div>
+                <div class="col-span-2">Garantía: <strong class="text-slate-900">$${formatearMiles(tenant.garantiaPagada)} / $${formatearMiles(tenant.valorGarantia)}</strong></div>
+              </div>
+            </div>
+          ` : "";
+
+          bodyHtml = `
+            <div class="space-y-3">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-slate-500">Casa ${payState.casa} (${filtrados.length} activos)</span>
+                <button type="button" onclick="loadPaymentData(true)" class="font-bold text-emerald-700 hover:underline">Actualizar lista</button>
+              </div>
+
+              <input
+                type="text"
+                value="${payState.tenantSearch}"
+                placeholder="Buscar habitación (ej. P08) o nombre..."
+                oninput="payState.tenantSearch = this.value; renderPayStep();"
+                class="w-full bg-white border-2 border-slate-200 focus:border-slate-900 focus:outline-none rounded-2xl px-4 py-3 text-base font-medium"
+              />
+
+              <div class="relative">
+                <select
+                  onchange="onSelectPayTenantStep(this.value)"
+                  class="w-full appearance-none bg-white border-2 border-slate-200 focus:border-slate-900 focus:outline-none rounded-2xl px-4 py-4 pr-10 text-base font-bold text-slate-900 shadow-sm"
+                >
+                  <option value="">Selecciona arrendatario...</option>
+                  ${optionsHtml}
+                </select>
+                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-500">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
+              </div>
+
+              ${cardHtml}
+            </div>
+          `;
         }
+      }
+
+      // PASO 5: ARRIENDO
+      else if (step.key === "arriendo") {
+        const calc = payState.rentCalc || {};
+        let bannerHtml = "";
+        if (calc.esAbonoPendiente) {
+          bannerHtml = `<div class="text-xs font-bold rounded-xl px-3.5 py-2.5 bg-amber-50 border border-amber-200 text-amber-900">Abono previo detectado: $${formatearMiles(calc.abonoPrevioTotal)} de $${formatearMiles(calc.valorArriendo)}. Saldo sugerido: $${formatearMiles(calc.montoSugerido)}.</div>`;
+        } else if (calc.sinHistorialPrevio) {
+          bannerHtml = `<div class="text-xs font-semibold rounded-xl px-3.5 py-2.5 bg-blue-50 border border-blue-200 text-blue-900">Primer registro de arriendo. Periodo inicial sugerido según día de pago.</div>`;
+        } else {
+          bannerHtml = `<div class="text-xs font-semibold rounded-xl px-3.5 py-2.5 bg-emerald-50 border border-emerald-200 text-emerald-900">Periodo anterior completado. Siguiente periodo calculado automáticamente.</div>`;
+        }
+
+        const montoNum = Number(payState.montoArriendo) || 0;
+        const falta = (payState.incluirArriendo && calc.montoSugerido && montoNum > 0 && montoNum < calc.montoSugerido)
+          ? calc.montoSugerido - montoNum
+          : 0;
+
+        bodyHtml = `
+          <div class="space-y-3.5">
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" onclick="payState.incluirArriendo = true; renderPayStep();" class="py-3.5 px-3 rounded-2xl border-2 font-bold text-sm ${payState.incluirArriendo ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-700"}">
+                Sí, cobrar Arriendo
+              </button>
+              <button type="button" onclick="payState.incluirArriendo = false; renderPayStep();" class="py-3.5 px-3 rounded-2xl border-2 font-bold text-sm ${!payState.incluirArriendo ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-700"}">
+                No incluir Arriendo
+              </button>
+            </div>
+
+            ${payState.incluirArriendo ? `
+              ${bannerHtml}
+
+              <div class="bg-white border-2 border-slate-200 rounded-2xl p-4 space-y-3 overflow-hidden">
+                <div>
+                  <label for="pay-step-desde" class="block text-xs font-bold uppercase text-slate-500 mb-1">Periodo Desde</label>
+                  <input
+                    id="pay-step-desde"
+                    type="date"
+                    value="${payState.desde}"
+                    onchange="onPayStepDesdeChange(this.value)"
+                    class="w-full max-w-full min-w-0 box-border bg-slate-50 border border-slate-200 focus:border-slate-900 focus:outline-none rounded-xl px-3.5 py-2.5 text-base font-bold text-slate-900"
+                  />
+                </div>
+
+                <div>
+                  <label for="pay-step-hasta" class="block text-xs font-bold uppercase text-slate-500 mb-1">Periodo Hasta</label>
+                  <input
+                    id="pay-step-hasta"
+                    type="date"
+                    value="${payState.hasta}"
+                    onchange="payState.hasta = this.value; hidePayFieldError();"
+                    class="w-full max-w-full min-w-0 box-border bg-slate-50 border border-slate-200 focus:border-slate-900 focus:outline-none rounded-xl px-3.5 py-2.5 text-base font-bold text-slate-900"
+                  />
+                </div>
+
+                <div>
+                  <label for="pay-step-monto-arr" class="block text-xs font-bold uppercase text-slate-500 mb-1">Monto Arriendo ($ CLP)</label>
+                  <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 font-bold text-lg">$</span>
+                    <input
+                      id="pay-step-monto-arr"
+                      type="text"
+                      inputmode="numeric"
+                      pattern="[0-9]*"
+                      value="${payState.montoArriendo}"
+                      oninput="this.value = this.value.replace(/\\D/g, ''); payState.montoArriendo = this.value; updatePartialPreview();"
+                      class="w-full bg-slate-50 border border-slate-200 focus:border-slate-900 focus:outline-none rounded-xl pl-8 pr-4 py-3 text-lg font-extrabold text-slate-900"
+                    />
+                  </div>
+                  <p id="pay-step-partial-note" class="${falta > 0 ? "" : "hidden"} text-xs font-bold text-amber-700 mt-1.5">
+                    Abono parcial: quedará un saldo pendiente de $${formatearMiles(falta)}.
+                  </p>
+                </div>
+              </div>
+            ` : `
+              <div class="bg-slate-100 border border-slate-200 rounded-2xl p-4 text-xs text-slate-600 text-center">
+                No se emitirá recibo de Arriendo en esta operación. Presiona <strong>Siguiente</strong> para continuar con Garantía.
+              </div>
+            `}
+          </div>
+        `;
+      }
+
+      // PASO 6: GARANTÍA
+      else if (step.key === "garantia") {
+        const tenant = getSelectedPayTenant() || {};
+        const saldo = payState.garantiaSaldo;
+        const infoTexto = saldo > 0
+          ? `Saldo pendiente de garantía: <strong>$${formatearMiles(saldo)}</strong> (de $${formatearMiles(tenant.valorGarantia)}). Cuota sugerida: <strong>$${formatearMiles(payState.garantiaCuotaSugerida)}</strong>.`
+          : (Number(tenant.valorGarantia) > 0 ? "Garantía pagada al 100%." : "Sin garantía pendiente registrada.");
+
+        bodyHtml = `
+          <div class="space-y-3.5">
+            <div class="text-xs text-amber-950 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5">
+              ${infoTexto}
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" onclick="payState.incluirGarantia = true; if (!Number(payState.montoGarantia) && payState.garantiaCuotaSugerida > 0) payState.montoGarantia = String(payState.garantiaCuotaSugerida); renderPayStep();" class="py-3.5 px-3 rounded-2xl border-2 font-bold text-sm ${payState.incluirGarantia ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-700"}">
+                Sí, abonar Garantía
+              </button>
+              <button type="button" onclick="payState.incluirGarantia = false; renderPayStep();" class="py-3.5 px-3 rounded-2xl border-2 font-bold text-sm ${!payState.incluirGarantia ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-700"}">
+                No incluir Garantía
+              </button>
+            </div>
+
+            ${payState.incluirGarantia ? `
+              <div class="bg-white border-2 border-slate-200 rounded-2xl p-4">
+                <label for="pay-step-monto-gar" class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Monto Abono Garantía ($ CLP)</label>
+                <div class="relative">
+                  <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 font-bold text-lg">$</span>
+                  <input
+                    id="pay-step-monto-gar"
+                    type="text"
+                    inputmode="numeric"
+                    pattern="[0-9]*"
+                    value="${payState.montoGarantia}"
+                    oninput="this.value = this.value.replace(/\\D/g, ''); payState.montoGarantia = this.value; hidePayFieldError();"
+                    class="w-full bg-slate-50 border border-slate-200 focus:border-slate-900 focus:outline-none rounded-xl pl-8 pr-4 py-3 text-lg font-extrabold text-amber-800"
+                  />
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1.5">Se emitirá un recibo independiente por Garantía y se sumará a su ficha.</p>
+              </div>
+            ` : `
+              <div class="bg-slate-100 border border-slate-200 rounded-2xl p-4 text-xs text-slate-600 text-center">
+                No se registrará abono de Garantía. Presiona <strong>Siguiente</strong> para continuar con Multa.
+              </div>
+            `}
+          </div>
+        `;
+      }
+
+      // PASO 7: MULTA
+      else if (step.key === "multa") {
+        const dias = payState.multaDiasAtraso;
+        const infoMulta = dias > 0
+          ? `<span class="text-red-800 font-bold">${dias} día${dias === 1 ? "" : "s"} de atraso</span> (desde ${formatDateDisplay(payState.desde)}) × $${MULTA_DIARIA_CLP} = <strong>$${formatearMiles(payState.multaMontoSugerido)}</strong>.`
+          : "Sin días de atraso detectados respecto al inicio del periodo.";
+
+        bodyHtml = `
+          <div class="space-y-3.5">
+            <div class="text-xs rounded-xl px-3.5 py-2.5 ${dias > 0 ? "bg-red-50 border border-red-200 text-red-950" : "bg-slate-100 border border-slate-200 text-slate-700"}">
+              ${infoMulta}
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" onclick="payState.incluirMulta = true; if (!Number(payState.montoMulta) && payState.multaMontoSugerido > 0) payState.montoMulta = String(payState.multaMontoSugerido); renderPayStep();" class="py-3.5 px-3 rounded-2xl border-2 font-bold text-sm ${payState.incluirMulta ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-700"}">
+                Sí, cobrar Multa
+              </button>
+              <button type="button" onclick="payState.incluirMulta = false; renderPayStep();" class="py-3.5 px-3 rounded-2xl border-2 font-bold text-sm ${!payState.incluirMulta ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-700"}">
+                No incluir Multa
+              </button>
+            </div>
+
+            ${payState.incluirMulta ? `
+              <div class="bg-white border-2 border-slate-200 rounded-2xl p-4">
+                <label for="pay-step-monto-mul" class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Monto Multa ($ CLP)</label>
+                <div class="relative">
+                  <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 font-bold text-lg">$</span>
+                  <input
+                    id="pay-step-monto-mul"
+                    type="text"
+                    inputmode="numeric"
+                    pattern="[0-9]*"
+                    value="${payState.montoMulta}"
+                    oninput="this.value = this.value.replace(/\\D/g, ''); payState.montoMulta = this.value; hidePayFieldError();"
+                    class="w-full bg-slate-50 border border-slate-200 focus:border-slate-900 focus:outline-none rounded-xl pl-8 pr-4 py-3 text-lg font-extrabold text-red-700"
+                  />
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1.5">Se emitirá un recibo independiente por Multa.</p>
+              </div>
+            ` : `
+              <div class="bg-slate-100 border border-slate-200 rounded-2xl p-4 text-xs text-slate-600 text-center">
+                No se cobrará multa en este registro. Presiona <strong>Siguiente</strong> para elegir Medio de pago.
+              </div>
+            `}
+          </div>
+        `;
+      }
+
+      // PASO 8: MEDIO DE PAGO
+      else if (step.key === "medioPago") {
+        bodyHtml = `<div class="space-y-2.5">` + MEDIOS_PAGO_LISTA.map(medio => {
+          const active = payState.medioPago === medio;
+          const cls = active
+            ? "border-slate-900 bg-slate-900 text-white shadow-md"
+            : "border-slate-200 bg-white text-slate-800 hover:border-slate-300";
+          return `
+            <button type="button" onclick="selectPayOption('medioPago', '${medio}')" class="w-full p-4 rounded-2xl border-2 font-bold text-base flex items-center justify-between transition-all active:scale-[0.98] ${cls}">
+              <span>${medio}</span>
+              ${active ? `<span class="text-emerald-400 text-sm font-extrabold">✓</span>` : ""}
+            </button>
+          `;
+        }).join("") + `</div>`;
+      }
+
+      // PASO 9: OBSERVACIONES Y RESUMEN FINAL
+      else if (step.key === "observaciones") {
+        const tenant = getSelectedPayTenant() || {};
+        const itemsResumen = [];
+        let total = 0;
+
+        if (payState.incluirArriendo && Number(payState.montoArriendo) > 0) {
+          const m = Number(payState.montoArriendo);
+          total += m;
+          itemsResumen.push(`<div class="flex justify-between"><span>Arriendo (${formatDateDisplay(payState.desde)} al ${formatDateDisplay(payState.hasta)}):</span><strong>$${formatearMiles(m)}</strong></div>`);
+        }
+        if (payState.incluirGarantia && Number(payState.montoGarantia) > 0) {
+          const m = Number(payState.montoGarantia);
+          total += m;
+          itemsResumen.push(`<div class="flex justify-between"><span>Abono Garantía:</span><strong>$${formatearMiles(m)}</strong></div>`);
+        }
+        if (payState.incluirMulta && Number(payState.montoMulta) > 0) {
+          const m = Number(payState.montoMulta);
+          total += m;
+          itemsResumen.push(`<div class="flex justify-between"><span>Multa por atraso:</span><strong>$${formatearMiles(m)}</strong></div>`);
+        }
+
+        bodyHtml = `
+          <div class="space-y-4">
+            <div>
+              <label for="pay-step-obs" class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Observación adicional (opcional)</label>
+              <textarea
+                id="pay-step-obs"
+                rows="3"
+                placeholder="Ej: Comprobante enviado por correo, acuerdo especial..."
+                oninput="payState.observaciones = this.value"
+                class="w-full bg-white border-2 border-slate-200 focus:border-slate-900 focus:outline-none rounded-2xl px-4 py-3 text-base font-medium text-slate-900 resize-none"
+              >${payState.observaciones}</textarea>
+            </div>
+
+            <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-md text-xs space-y-2">
+              <div class="flex justify-between text-slate-300">
+                <span>Arrendatario:</span>
+                <strong class="text-white">${tenant.habitacion || ""} • ${tenant.nombre || ""}</strong>
+              </div>
+              <div class="flex justify-between text-slate-300">
+                <span>Fecha / Cobrador:</span>
+                <strong class="text-white">${formatDateDisplay(payState.fechaPago)} • ${payState.cobrador}</strong>
+              </div>
+              <div class="flex justify-between text-slate-300">
+                <span>Medio de pago:</span>
+                <strong class="text-emerald-300">${payState.medioPago}</strong>
+              </div>
+              <div class="border-t border-slate-700/80 pt-2 space-y-1 text-slate-200">
+                ${itemsResumen.length > 0 ? itemsResumen.join("") : `<p class="text-amber-300 font-bold">No hay conceptos con monto mayor a $0.</p>`}
+              </div>
+              <div class="border-t border-slate-700/80 pt-2 flex justify-between items-center text-base font-extrabold">
+                <span>Total a registrar:</span>
+                <span class="text-emerald-400">$${formatearMiles(total)}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="step-enter">
+          <h2 class="text-2xl font-extrabold text-slate-900 leading-tight mb-1.5">${step.title}</h2>
+          <p class="text-sm text-slate-500 mb-5">${step.subtitle}</p>
+          ${bodyHtml}
+          <p id="pay-field-error" class="hidden text-red-600 text-sm font-semibold mt-3"></p>
+        </div>
+      `;
+    }
+
+    function showPayFieldError(msg) {
+      const el = document.getElementById("pay-field-error");
+      if (el) {
+        el.textContent = msg;
+        el.classList.remove("hidden");
+      }
+    }
+
+    function hidePayFieldError() {
+      const el = document.getElementById("pay-field-error");
+      if (el) el.classList.add("hidden");
+    }
+
+    function selectPayOption(field, val) {
+      payState[field] = val;
+      renderPayStep();
+    }
+
+    function selectPayHouse(casa) {
+      if (payState.casa !== casa) {
+        payState.casa = casa;
+        payState.idArrendatario = "";
+        payState.tenantSearch = "";
+      }
+      renderPayStep();
+    }
+
+    function onPayStepDateChange(val) {
+      if (!val) return;
+      payState.fechaPago = val;
+      if (payState.desde) {
+        recalcularMultaEnEstado();
+      }
+      hidePayFieldError();
+    }
+
+    function onSelectPayTenantStep(id) {
+      payState.idArrendatario = id;
+      const tenant = getSelectedPayTenant();
+      if (tenant) {
+        prepararConceptosParaArrendatario(tenant);
+      }
+      renderPayStep();
+    }
+
+    function onPayStepDesdeChange(val) {
+      payState.desde = val;
+      const tenant = getSelectedPayTenant();
+      if (val && tenant) {
+        payState.hasta = calcHastaPorContrato(val, tenant.tipoContrato || "Mensual");
+        recalcularMultaEnEstado();
+      }
+      renderPayStep();
+    }
+
+    function updatePartialPreview() {
+      hidePayFieldError();
+      const noteEl = document.getElementById("pay-step-partial-note");
+      if (!noteEl) return;
+      const calc = payState.rentCalc || {};
+      const montoNum = Number(payState.montoArriendo) || 0;
+      if (calc.montoSugerido && montoNum > 0 && montoNum < calc.montoSugerido) {
+        noteEl.textContent = `Abono parcial: quedará un saldo pendiente de $${formatearMiles(calc.montoSugerido - montoNum)}.`;
+        noteEl.classList.remove("hidden");
       } else {
-        partialNoteEl.classList.add("hidden");
+        noteEl.classList.add("hidden");
       }
-
-      const useMulta = document.getElementById("chk-multa").checked;
-      const montoMulta = useMulta ? (Number(document.getElementById("pay-monto-multa").value) || 0) : 0;
-      if (useMulta && montoMulta > 0) {
-        total += montoMulta;
-        count++;
-      }
-
-      const useGarantia = document.getElementById("chk-garantia").checked;
-      const montoGarantia = useGarantia ? (Number(document.getElementById("pay-monto-garantia").value) || 0) : 0;
-      if (useGarantia && montoGarantia > 0) {
-        total += montoGarantia;
-        count++;
-      }
-
-      document.getElementById("pay-receipts-count").textContent = `${count} recibo${count === 1 ? "" : "s"}`;
-      document.getElementById("pay-total-amount").textContent = `$${formatearMiles(total)}`;
     }
 
-    function showPaymentError(msg) {
-      const el = document.getElementById("payment-error");
-      el.textContent = msg;
-      el.classList.remove("hidden");
+    function validatePayStep() {
+      const key = PAY_STEPS[payStepIdx].key;
+
+      if (key === "cobrador" && !payState.cobrador) {
+        showPayFieldError("Selecciona quién está cobrando el pago.");
+        return false;
+      }
+      if (key === "fechaPago" && !payState.fechaPago) {
+        showPayFieldError("Selecciona una fecha válida.");
+        return false;
+      }
+      if (key === "casa" && !payState.casa) {
+        showPayFieldError("Selecciona una casa.");
+        return false;
+      }
+      if (key === "arrendatario" && !payState.idArrendatario) {
+        showPayFieldError("Selecciona un arrendatario de la lista.");
+        return false;
+      }
+      if (key === "arriendo" && payState.incluirArriendo) {
+        if (!payState.desde || !payState.hasta) {
+          showPayFieldError("Completa las fechas Desde y Hasta del arriendo.");
+          return false;
+        }
+        if ((Number(payState.montoArriendo) || 0) <= 0) {
+          showPayFieldError("Ingresa un monto de arriendo mayor a $0 o selecciona 'No incluir Arriendo'.");
+          return false;
+        }
+      }
+      if (key === "garantia" && payState.incluirGarantia) {
+        if ((Number(payState.montoGarantia) || 0) <= 0) {
+          showPayFieldError("Ingresa un monto de garantía mayor a $0 o selecciona 'No incluir Garantía'.");
+          return false;
+        }
+      }
+      if (key === "multa" && payState.incluirMulta) {
+        if ((Number(payState.montoMulta) || 0) <= 0) {
+          showPayFieldError("Ingresa un monto de multa mayor a $0 o selecciona 'No incluir Multa'.");
+          return false;
+        }
+      }
+      if (key === "medioPago" && !payState.medioPago) {
+        showPayFieldError("Selecciona el medio de pago.");
+        return false;
+      }
+      return true;
     }
 
-    function hidePaymentError() {
-      document.getElementById("payment-error").classList.add("hidden");
+    function nextPayStep() {
+      if (!validatePayStep()) return;
+      if (payStepIdx < PAY_STEPS.length - 1) {
+        payStepIdx++;
+        renderPayStep();
+      } else {
+        submitPaymentRegistration();
+      }
+    }
+
+    function prevPayStep() {
+      if (payStepIdx === 0) return;
+      payStepIdx--;
+      renderPayStep();
     }
 
     async function submitPaymentRegistration() {
-      hidePaymentError();
-      const cobrador = document.getElementById("pay-worker").value.trim();
-      const fechaPagoISO = document.getElementById("pay-date").value;
-      const notaExtra = document.getElementById("pay-extra-note").value.trim();
+      const tenant = getSelectedPayTenant();
+      if (!tenant) {
+        showPayFieldError("No se encontró el arrendatario seleccionado.");
+        return;
+      }
 
-      if (!cobrador) { showPaymentError("Selecciona quién está cobrando el pago."); return; }
-      if (!fechaPagoISO) { showPaymentError("Selecciona la fecha de pago."); return; }
-      if (!selectedPaymentTenant) { showPaymentError("Selecciona un arrendatario activo."); return; }
-
-      const useArriendo = document.getElementById("chk-arriendo").checked;
-      const montoArriendo = useArriendo ? (Number(document.getElementById("pay-monto-arriendo").value) || 0) : 0;
-      const desdeISO = document.getElementById("pay-desde").value;
-      const hastaISO = document.getElementById("pay-hasta").value;
-
-      const useMulta = document.getElementById("chk-multa").checked;
-      const montoMulta = useMulta ? (Number(document.getElementById("pay-monto-multa").value) || 0) : 0;
-
-      const useGarantia = document.getElementById("chk-garantia").checked;
-      const montoGarantia = useGarantia ? (Number(document.getElementById("pay-monto-garantia").value) || 0) : 0;
-
-      const conceptos = [];
+      const cobrador = payState.cobrador;
+      const fechaPagoISO = payState.fechaPago;
+      const medioPago = payState.medioPago;
+      const notaExtra = (payState.observaciones || "").trim();
       const sufijoNota = notaExtra ? ` Nota: ${notaExtra}.` : "";
 
-      if (useArriendo && montoArriendo > 0) {
-        if (!desdeISO || !hastaISO) {
-          showPaymentError("Completa las fechas Desde y Hasta del periodo de arriendo.");
-          return;
-        }
+      const montoArriendo = payState.incluirArriendo ? (Number(payState.montoArriendo) || 0) : 0;
+      const montoGarantia = payState.incluirGarantia ? (Number(payState.montoGarantia) || 0) : 0;
+      const montoMulta = payState.incluirMulta ? (Number(payState.montoMulta) || 0) : 0;
+
+      const conceptos = [];
+
+      if (montoArriendo > 0) {
+        const calc = payState.rentCalc;
         let detalleArriendo = "";
-        if (currentRentCalculation && currentRentCalculation.esAbonoPendiente) {
-          const nuevoAcumulado = currentRentCalculation.abonoPrevioTotal + montoArriendo;
-          const falta = Math.max(0, currentRentCalculation.valorArriendo - nuevoAcumulado);
+        if (calc && calc.esAbonoPendiente) {
+          const nuevoAcumulado = calc.abonoPrevioTotal + montoArriendo;
+          const falta = Math.max(0, calc.valorArriendo - nuevoAcumulado);
           detalleArriendo = falta > 0
-            ? `Abono parcial ($${formatearMiles(nuevoAcumulado)} de $${formatearMiles(currentRentCalculation.valorArriendo)}; saldo: $${formatearMiles(falta)}).`
-            : `Completa periodo (abono previo $${formatearMiles(currentRentCalculation.abonoPrevioTotal)} + saldo $${formatearMiles(montoArriendo)}).`;
-        } else if (currentRentCalculation && montoArriendo < currentRentCalculation.valorArriendo) {
-          const falta = currentRentCalculation.valorArriendo - montoArriendo;
-          detalleArriendo = `Abono parcial ($${formatearMiles(montoArriendo)} de $${formatearMiles(currentRentCalculation.valorArriendo)}; saldo: $${formatearMiles(falta)}).`;
+            ? `Abono parcial ($${formatearMiles(nuevoAcumulado)} de $${formatearMiles(calc.valorArriendo)}; saldo: $${formatearMiles(falta)}).`
+            : `Completa periodo (abono previo $${formatearMiles(calc.abonoPrevioTotal)} + saldo $${formatearMiles(montoArriendo)}).`;
+        } else if (calc && montoArriendo < calc.valorArriendo) {
+          const falta = calc.valorArriendo - montoArriendo;
+          detalleArriendo = `Abono parcial ($${formatearMiles(montoArriendo)} de $${formatearMiles(calc.valorArriendo)}; saldo: $${formatearMiles(falta)}).`;
         } else {
-          detalleArriendo = `Pago periodo ${formatDateDisplay(desdeISO)} al ${formatDateDisplay(hastaISO)}.`;
+          detalleArriendo = `Pago periodo ${formatDateDisplay(payState.desde)} al ${formatDateDisplay(payState.hasta)}.`;
         }
 
         conceptos.push({
           glosa: "Arriendo",
           monto: montoArriendo,
-          desde: desdeISO,
-          hasta: hastaISO,
-          periodoTexto: `${formatDateDisplay(desdeISO)} al ${formatDateDisplay(hastaISO)}`,
+          desde: payState.desde,
+          hasta: payState.hasta,
+          periodoTexto: `${formatDateDisplay(payState.desde)} al ${formatDateDisplay(payState.hasta)}`,
           observacion: `${detalleArriendo} Cobrado por: ${cobrador}.${sufijoNota}`
         });
       }
 
-      if (useMulta && montoMulta > 0) {
-        const diasAtraso = Math.max(0, diffDaysISO(fechaPagoISO, desdeISO));
-        const detalleAtraso = diasAtraso > 0
-          ? `Multa por ${diasAtraso} día${diasAtraso === 1 ? "" : "s"} de atraso ($${MULTA_DIARIA_CLP}/día).`
-          : `Multa por atraso.`;
-        conceptos.push({
-          glosa: "Multa",
-          monto: montoMulta,
-          desde: "",
-          hasta: "",
-          periodoTexto: "No aplica",
-          observacion: `${detalleAtraso} Cobrado por: ${cobrador}.${sufijoNota}`
-        });
-      }
-
-      if (useGarantia && montoGarantia > 0) {
-        const garPagadaPrev = Number(selectedPaymentTenant.garantiaPagada) || 0;
-        const garTotal = Number(selectedPaymentTenant.valorGarantia) || 0;
+      if (montoGarantia > 0) {
+        const garPagadaPrev = Number(tenant.garantiaPagada) || 0;
+        const garTotal = Number(tenant.valorGarantia) || 0;
         const garNueva = garPagadaPrev + montoGarantia;
         const garSaldo = Math.max(0, garTotal - garNueva);
         const detalleGar = garTotal > 0
@@ -1697,13 +1857,28 @@
         });
       }
 
+      if (montoMulta > 0) {
+        const diasAtraso = payState.multaDiasAtraso;
+        const detalleAtraso = diasAtraso > 0
+          ? `Multa por ${diasAtraso} día${diasAtraso === 1 ? "" : "s"} de atraso ($${MULTA_DIARIA_CLP}/día).`
+          : `Multa por atraso.`;
+        conceptos.push({
+          glosa: "Multa",
+          monto: montoMulta,
+          desde: "",
+          hasta: "",
+          periodoTexto: "No aplica",
+          observacion: `${detalleAtraso} Cobrado por: ${cobrador}.${sufijoNota}`
+        });
+      }
+
       if (conceptos.length === 0) {
-        showPaymentError("Activa al menos un concepto con monto mayor a $0.");
+        showPayFieldError("Debes incluir al menos un concepto (Arriendo, Garantía o Multa) con monto mayor a $0.");
         return;
       }
 
-      document.getElementById("loading-title").textContent = "Generando recibos PNG...";
-      document.getElementById("loading-subtitle").textContent = "Sincronizando folio correlativo, dibujando comprobantes y respaldando en Drive y Sheets.";
+      document.getElementById("loading-title").textContent = "Registrando pago...";
+      document.getElementById("loading-subtitle").textContent = "Generando recibos PNG, guardando en Planilla Maestra y notificando a administración por correo.";
       showScreen("loading");
 
       try {
@@ -1726,35 +1901,35 @@
           const datosCanvas = {
             numero: numRecibo,
             fechaPago: fechaDisplay,
-            nombre: selectedPaymentTenant.nombre,
-            habitacion: selectedPaymentTenant.habitacion,
-            casa: selectedPaymentTenant.casa,
+            nombre: tenant.nombre,
+            habitacion: tenant.habitacion,
+            casa: tenant.casa,
             monto: c.monto,
-            medioPago: selectedMedioPago,
+            medioPago: medioPago,
             glosa: c.glosa,
             periodo: c.periodoTexto,
             observacion: c.observacion
           };
 
           const { dataUrl, blob } = await generarImagenReciboPNG(datosCanvas);
-          const safeNombre = selectedPaymentTenant.nombre.replace(/[\\/:*?"<>|]/g, "").trim();
+          const safeNombre = tenant.nombre.replace(/[\\/:*?"<>|]/g, "").trim();
           const sufijoConcepto = c.glosa === "Arriendo" ? "" : `_${c.glosa}`;
-          const fileName = `${numRecibo}_${selectedPaymentTenant.habitacion}_${safeNombre}${sufijoConcepto}.png`;
+          const fileName = `${numRecibo}_${tenant.habitacion}_${safeNombre}${sufijoConcepto}.png`;
 
           recibosParaEnviar.push({
             numero: numRecibo,
             fechaPago: fechaPagoISO,
             desde: c.desde,
             hasta: c.hasta,
-            idArrendatario: selectedPaymentTenant.id,
+            idArrendatario: tenant.id,
             monto: c.monto,
-            medioPago: selectedMedioPago,
+            medioPago: medioPago,
             glosa: c.glosa,
             observacion: c.observacion,
-            nombre: selectedPaymentTenant.nombre,
-            habitacion: selectedPaymentTenant.habitacion,
-            casa: selectedPaymentTenant.casa,
-            telefono: selectedPaymentTenant.telefono,
+            nombre: tenant.nombre,
+            habitacion: tenant.habitacion,
+            casa: tenant.casa,
+            telefono: tenant.telefono,
             fileName: fileName,
             pngBase64: dataUrl
           });
@@ -1763,10 +1938,7 @@
             ...datosCanvas,
             fileName,
             dataUrl,
-            blob,
-            telefono: selectedPaymentTenant.telefono,
-            driveUrl: "",
-            linkWhatsApp: ""
+            blob
           });
         }
 
@@ -1775,9 +1947,10 @@
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
             accion: "registrarPago",
+            cobrador: cobrador,
             recibos: recibosParaEnviar,
             abonoGarantia: montoGarantia,
-            idArrendatario: selectedPaymentTenant.id
+            idArrendatario: tenant.id
           })
         });
 
@@ -1787,13 +1960,12 @@
 
         const guardados = result.recibosGuardados || [];
         guardados.forEach((srv, idx) => {
-          if (recibosLocales[idx]) {
-            recibosLocales[idx].numero = srv.numero || recibosLocales[idx].numero;
-            recibosLocales[idx].driveUrl = srv.driveUrl || "";
-            recibosLocales[idx].linkWhatsApp = srv.linkWhatsApp || "";
+          if (recibosLocales[idx] && srv.numero) {
+            recibosLocales[idx].numero = srv.numero;
           }
         });
 
+        paymentDataLoaded = false;
         generatedReceiptsCache = recibosLocales;
         renderGeneratedReceiptsSuccess();
         showScreen("payment-success");
@@ -1807,7 +1979,7 @@
 
     function renderGeneratedReceiptsSuccess() {
       const container = document.getElementById("generated-receipts-list");
-      container.innerHTML = generatedReceiptsCache.map((r, idx) => {
+      container.innerHTML = generatedReceiptsCache.map((r) => {
         const badgeColor = r.glosa === "Multa"
           ? "bg-red-100 text-red-800"
           : (r.glosa === "Garantía" ? "bg-amber-100 text-amber-800" : "bg-blue-100 text-blue-800");
@@ -1825,67 +1997,9 @@
             <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
               <img src="${r.dataUrl}" alt="Recibo ${r.numero}" class="w-full h-auto block" />
             </div>
-
-            <div class="grid grid-cols-1 gap-2">
-              <button
-                type="button"
-                onclick="compartirReciboWhatsApp(${idx})"
-                class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition-all"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
-                </svg>
-                <span>Compartir Imagen por WhatsApp</span>
-              </button>
-
-              <button
-                type="button"
-                onclick="descargarReciboPNG(${idx})"
-                class="w-full py-2.5 px-4 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 active:scale-[0.98] transition-all"
-              >
-                <span>Descargar PNG (${r.fileName})</span>
-              </button>
-            </div>
           </div>
         `;
       }).join("");
-    }
-
-    async function compartirReciboWhatsApp(idx) {
-      const r = generatedReceiptsCache[idx];
-      if (!r) return;
-
-      const file = new File([r.blob], r.fileName, { type: "image/png" });
-      const textoShare = `Hola ${r.nombre}, adjunto comprobante de pago N° ${r.numero} (${r.glosa}) por $${formatearMiles(r.monto)} - Habitación ${r.habitacion} (${r.casa}).`;
-
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({
-            files: [file],
-            title: `Recibo N° ${r.numero} - Nuestra Casa`,
-            text: textoShare
-          });
-          return;
-        } catch (err) {
-          if (err && err.name === "AbortError") return;
-        }
-      }
-
-      descargarReciboPNG(idx);
-      const tel = String(r.telefono || "").replace(/\D/g, "");
-      const urlWa = r.linkWhatsApp || `https://wa.me/${tel}?text=${encodeURIComponent(textoShare + (r.driveUrl ? `\nRespaldo: ${r.driveUrl}` : ""))}`;
-      window.open(urlWa, "_blank");
-    }
-
-    function descargarReciboPNG(idx) {
-      const r = generatedReceiptsCache[idx];
-      if (!r) return;
-      const a = document.createElement("a");
-      a.href = r.dataUrl;
-      a.download = r.fileName;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
     }
 
     /* =====================================================================
@@ -2287,7 +2401,7 @@
       } else {
         const inputMode = step.type === "number" ? 'inputmode="numeric" pattern="[0-9]*"' : "";
         const htmlType = step.type === "number" ? "text" : step.type;
-        inputHtml = `<input id="field-input" type="${htmlType}" ${inputMode} value="${currentValue}" placeholder="${step.placeholder || ""}" oninput="updateValue(this.value)" onkeydown="handleEnterKey(event)" class="w-full bg-white border-2 border-slate-200 rounded-2xl px-4 py-4 text-lg font-semibold text-slate-900" />`;
+        inputHtml = `<input id="field-input" type="${htmlType}" ${inputMode} value="${currentValue}" placeholder="${step.placeholder || ""}" oninput="updateValue(this.value)" onkeydown="handleEnterKey(event)" class="w-full max-w-full min-w-0 box-border bg-white border-2 border-slate-200 rounded-2xl px-4 py-4 text-lg font-semibold text-slate-900" />`;
       }
 
       container.innerHTML = `<div class="step-enter">${sectionBadge}<h2 class="text-2xl font-extrabold text-slate-900 leading-tight mb-1.5">${step.label}</h2><p class="text-sm text-slate-500 mb-6">${subtitleText}</p>${inputHtml}<p id="field-error" class="hidden text-red-600 text-sm font-semibold mt-3"><span id="field-error-text">Este campo es obligatorio.</span></p></div>`;
